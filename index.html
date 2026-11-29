@@ -202,3 +202,37 @@
         extinguisher.addEventListener('click', () => {
           if (hasExtinguisher) return;
           hasExtinguisher = true;
+          const handSlot = document.getElementById('hand-slot');
+extinguisher.parentNode.removeChild(extinguisher);
+extinguisher.setAttribute('position', '0 0 0');
+extinguisher.setAttribute('rotation', '15 0 0');
+extinguisher.setAttribute('scale', '0.7 0.7 0.7');
+handSlot.appendChild(extinguisher);
+setPanelText('status-text-plane', ['Огнетушитель взят! Кликните по огню на столе.'], '#90CDF4', 38);
+playTone(660, 'sine', 0.25);
+});
+document.getElementById('fire-zone').addEventListener('click', () => {
+if (fireExtinguished) return;
+if (!hasExtinguisher) {
+setPanelText('status-text-plane', ['ОПАСНО! Сначала возьмите огнетушитель слева!'], '#FC8181', 38);
+playTone(150, 'sawtooth', 0.4);
+return;
+}
+fireExtinguished = true;
+document.getElementById('fire-zone').setAttribute('visible', 'false');
+setPanelText('status-text-plane', ['ОТЛИЧНО! Возгорание ликвидировано!'], '#68D391', 42);
+playTone(880, 'sine', 0.5);
+});
+};
+if (scene.hasLoaded) {
+initScene();
+} else {
+scene.addEventListener('loaded', initScene);
+}
+});
+    ### Что изменилось в управлении на смартфоне:
+Теперь вместо дёргающегося гироскопа пользователь **плавно крутит камеру свайпом пальца**, наводит зелёный кружок-прицел в центре экрана на нужный объект (зеленый круг телепортации, кнопку или огнетушитель) и просто **тапает в любое место экрана** (при этом зелёный кружок слегка увеличивается при наведении на интерактивный объект — отличная визуальная обратная связь!).
+
+<FollowUp>
+Обнови `index.html` и проверь на телефоне: пропала ли тряска и удобно ли теперь наводить прицел? После этого можем сразу перейти к **расширению сценария на 3–5 минут** (добавить электрощиток и выбор правильного огнетушителя) или к **подготовке документа для КТ1**.
+</FollowUp>
