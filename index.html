@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WebXR Тренажёр: Пожарная безопасность</title>
+  <!-- Надёжный CDN jsDelivr вместо aframe.io -->
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    body { margin: 0; overflow: hidden; background: #1a202c; font-family: Arial, sans-serif; }
+    #loader-msg {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      color: #fff; background: rgba(0,0,0,0.85); padding: 20px 30px;
+      border-radius: 10px; z-index: 9999; text-align: center; font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div id="loader-msg">Загрузка 3D-сцены... Если висит дольше 5 сек — проверьте интернет.</div>
+
+  <a-scene background="color: #1a202c" cursor="rayOrigin: mouse" raycaster="objects: .clickable">
+    
+    <!-- Камера игрока -->
+    
+      <a-camera id="camera" look-controls wasd-controls="acceleration: 20">
+        
+        
+        
+      </a-camera>
+    
+
+    <!-- Освещение -->
+    <a-light type="ambient" color="#ffffff" intensity="0.8"></a-light>
+    <a-light type="directional" position="-2 4 3" intensity="0.7"></a-light>
+
+    <!-- Комната -->
+    <a-plane position="0 0 0" rotation="-90 0 0" width="10" height="10" color="#4A5568"></a-plane>
+    <a-plane position="0 3.5 0" rotation="90 0 0" width="10" height="10" color="#EDF2F7"></a-plane>
+    <a-plane position="0 1.75 -5" width="10" height="3.5" color="#E2E8F0"></a-plane>
+    <a-plane position="0 1.75 5" rotation="0 180 0" width="10" height="3.5" color="#E2E8F0"></a-plane>
+    <a-plane position="-5 1.75 0" rotation="0 90 0" width="10" height="3.5" color="#CBD5E0"></a-plane>
+    <a-plane position="5 1.75 0" rotation="0 -90 0" width="10" height="3.5" color="#CBD5E0"></a-plane>
+
+    <!-- Панель обучения -->
+    
+      <a-plane width="2.8" height="1.5" color="#1A202C"></a-plane>
+      <a-plane id="tutorial-text-plane" position="0 0.2 0.01" width="2.6" height="0.9" material="transparent: true"></a-plane>
+      <a-box id="btn-start" class="clickable" position="0 -0.45 0.03" width="1.0" height="0.28" depth="0.05" color="#38A169">
+        <a-plane id="btn-start-text" position="0 0 0.03" width="0.9" height="0.22" material="transparent: true"></a-plane>
+      </a-box>
+    
+
+    <!-- Табло статуса -->
+    
+      <a-plane width="4.2" height="0.65" color="#2D3748"></a-plane>
+      <a-plane id="status-text-plane" position="0 0 0.01" width="4.0" height="0.55" material="transparent: true"></a-plane>
+    
+
+    <!-- Точки телепортации -->
+    <a-circle class="clickable teleport-pad" position="0 0.01 3.5" rotation="-90 0 0" radius="0.45" color="#48BB78"></a-circle>
+    <a-circle class="clickable teleport-pad" position="-2.5 0.01 0" rotation="-90 0 0" radius="0.45" color="#48BB78"></a-circle>
+    <a-circle class="clickable teleport-pad" position="2.2 0.01 -1.5" rotation="-90 0 0" radius="0.45" color="#48BB78"></a-circle>
+
+    <!-- Пожарный щит и огнетушитель -->
+    
+      <a-box width="1.2" height="1.5" depth="0.05" color="#C53030"></a-box>
+      <a-plane id="shield-label" position="0 0.55 0.03" width="1.1" height="0.25" material="transparent: true"></a-plane>
+      <a-cylinder id="extinguisher" class="clickable" position="0 -0.15 0.18" radius="0.11" height="0.55" color="#E53E3E">
+        <a-cylinder position="0 0.32 0" radius="0.03" height="0.1" color="#1A202C"></a-cylinder>
+      </a-cylinder>
+    
+
+    <!-- Стол с огнём -->
+    
+      <a-box position="0 0.75 0" width="2" height="0.08" depth="1" color="#8B5A2B"></a-box>
+      <a-box position="-0.9 0.37 0" width="0.1" height="0.75" depth="0.9" color="#2D3748"></a-box>
+      <a-box position="0.9 0.37 0" width="0.1" height="0.75" depth="0.9" color="#2D3748"></a-box>
+      
+        <a-cone radius-bottom="0.35" radius-top="0.02" height="0.7" color="#DD6B20"
+                animation="property: scale; to: 1.15 1.25 1.15; dir: alternate; dur: 350; loop: true">
+        </a-cone>
+        <a-sphere radius="0.25" color="#ECC94B" opacity="0.85"></a-sphere>
+      
+    
+
+  </a-scene>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const loader = document.getElementById('loader-msg');
+      if (typeof AFRAME === 'undefined') {
+        loader.innerHTML = 'Ошибка: библиотека A-Frame не загрузилась. Проверьте подключение к сети или VPN.';
+        return;
+      }
+
+      function setPanelText(elementId, textLines, color = '#FFFFFF', fontSize = 36) {
+        const el = document.getElementById(elementId);
+        if (!el) return;
+        const canvas = document.createElement('canvas');
+        canvas.width = 1024;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = color;
+        ctx.font = `bold ${fontSize}px Arial, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const lineHeight = fontSize * 1.35;
+        const startY = (canvas.height - (textLines.length - 1) * lineHeight) / 2;
+        textLines.forEach((line, idx) => {
+          ctx.fillText(line, canvas.width / 2, startY + idx * lineHeight);
+        });
+
+        const texture = new THREE.CanvasTexture(canvas);
+        el.setAttribute('material', 'src', texture);
+      }
+
+      let audioCtx = null;
+      function playTone(freq, type, duration) {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      }
+
+      const scene = document.querySelector('a-scene');
+      const initScene = () => {
+        loader.style.display = 'none';
+
+        setPanelText('tutorial-text-plane', [
+          'ОБУЧЕНИЕ: ПОЖАРНАЯ БЕЗОПАСНОСТЬ',
+          '1. Вращайте камеру зажатой ЛКМ (или WASD)',
+          '2. Кликайте по зеленым кругам для телепортации',
+          '3. Нажмите НАЧАТЬ для старта'
+        ], '#FFFFFF', 32);
+
+        setPanelText('btn-start-text', ['НАЧАТЬ'], '#FFFFFF', 64);
+        setPanelText('shield-label', ['ПОЖАРНЫЙ ЩИТ'], '#FFFFFF', 56);
+        setPanelText('status-text-plane', ['Задача: Осмотрите офис и найдите угрозу'], '#FBD38D', 40);
+
+        let hasExtinguisher = false;
+        let fireExtinguished = false;
+        const rig = document.getElementById('rig');
+
+        document.getElementById('btn-start').addEventListener('click', () => {
+          document.getElementById('tutorial-panel').setAttribute('visible', 'false');
+          setPanelText('status-text-plane', ['ВНИМАНИЕ! Огонь на столе! Возьмите огнетушитель слева.'], '#FEB2B2', 36);
+          playTone(520, 'sine', 0.2);
+        });
+
+        document.querySelectorAll('.teleport-pad').forEach(pad => {
+          pad.addEventListener('click', () => {
+            const pos = pad.getAttribute('position');
+            rig.setAttribute('position', `${pos.x} 0 ${pos.z}`);
+            playTone(320, 'triangle', 0.15);
+          });
+        });
+
+        const extinguisher = document.getElementById('extinguisher');
+        extinguisher.addEventListener('click', () => {
+          if (hasExtinguisher) return;
+          hasExtinguisher = true;
+          const handSlot = document.getElementById('hand-slot');
+          extinguisher.parentNode.removeChild(extinguisher);
+          extinguisher.setAttribute('position', '0 0 0');
+          extinguisher.setAttribute('rotation', '15 0 0');
+          extinguisher.setAttribute('scale', '0.7 0.7 0.7');
+          handSlot.appendChild(extinguisher);
+
+          setPanelText('status-text-plane', ['Огнетушитель взят! Кликните по огню на столе.'], '#90CDF4', 38);
+          playTone(660, 'sine', 0.25);
+        });
+
+        document.getElementById('fire-zone').addEventListener('click', () => {
+          if (fireExtinguished) return;
+          if (!hasExtinguisher) {
+            setPanelText('status-text-plane', ['ОПАСНО! Сначала возьмите огнетушитель слева!'], '#FC8181', 38);
+            playTone(150, 'sawtooth', 0.4);
+            return;
+          }
+          fireExtinguished = true;
+          document.getElementById('fire-zone').setAttribute('visible', 'false');
+          setPanelText('status-text-plane', ['ОТЛИЧНО! Возгорание ликвидировано!'], '#68D391', 42);
+          playTone(880, 'sine', 0.5);
+        });
+      };
+
+      if (scene.hasLoaded) {
+        initScene();
+      } else {
+        scene.addEventListener('loaded', initScene);
+      }
+    });
+  </script>
+</body>
+</html>
