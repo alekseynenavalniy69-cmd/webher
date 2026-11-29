@@ -2,29 +2,45 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <title>WebXR Тренажёр: Пожарная безопасность</title>
-  <!-- Надёжный CDN jsDelivr вместо aframe.io -->
   <script src="./aframe-master.min.js"></script>
   <style>
-    body { margin: 0; overflow: hidden; background: #1a202c; font-family: Arial, sans-serif; }
+    html, body { 
+      margin: 0; padding: 0; width: 100%; height: 100%; 
+      overflow: hidden; background: #1a202c; 
+      font-family: Arial, sans-serif;
+      touch-action: none; /* Блокируем дёргание страницы при свайпах на телефоне */
+    }
     #loader-msg {
       position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
       color: #fff; background: rgba(0,0,0,0.85); padding: 20px 30px;
       border-radius: 10px; z-index: 9999; text-align: center; font-size: 16px;
     }
+    #fps-counter {
+      position: fixed; top: 10px; left: 10px; z-index: 999;
+      background: rgba(26, 32, 44, 0.75); color: #68D391;
+      padding: 6px 12px; border-radius: 6px; font-size: 14px; font-weight: bold;
+      pointer-events: none;
+    }
   </style>
 </head>
 <body>
-  <div id="loader-msg">Загрузка 3D-сцены... Если висит дольше 5 сек — проверьте интернет.</div>
+  <div id="loader-msg">Загрузка 3D-сцены...</div>
+  <div id="fps-counter">FPS: --</div>
 
-  <a-scene background="color: #1a202c" cursor="rayOrigin: mouse" raycaster="objects: .clickable">
+  <!-- Убрали cursor="rayOrigin: mouse", чтобы не было конфликта с тачскрином -->
+  <a-scene background="color: #1a202c" vr-mode-ui="enabled: true">
     
-    <!-- Камера игрока -->
+    <!-- Камера игрока: отключаем шумный гироскоп (magicWindowTrackingEnabled: false) для плавности -->
     
-      <a-camera id="camera" look-controls wasd-controls="acceleration: 20">
+      <a-camera id="camera" 
+                look-controls="magicWindowTrackingEnabled: false; touchEnabled: true; mouseEnabled: true" 
+                wasd-controls="acceleration: 20">
+        <!-- Центральный прицел-курсор (работает по клику/тапу в любое место экрана) -->
         
         
+        <!-- Слот в руке игрока -->
         
       </a-camera>
     
@@ -88,8 +104,25 @@
   <script>
     window.addEventListener('DOMContentLoaded', () => {
       const loader = document.getElementById('loader-msg');
+      const fpsDisplay = document.getElementById('fps-counter');
+
+      // Счётчик FPS для замеров производительности
+      let frames = 0;
+      let lastTime = performance.now();
+      function updateFPS() {
+        frames++;
+        const now = performance.now();
+        if (now - lastTime >= 1000) {
+          fpsDisplay.textContent = `FPS: ${frames}`;
+          frames = 0;
+          lastTime = now;
+        }
+        requestAnimationFrame(updateFPS);
+      }
+      requestAnimationFrame(updateFPS);
+
       if (typeof AFRAME === 'undefined') {
-        loader.innerHTML = 'Ошибка: библиотека A-Frame не загрузилась. Проверьте подключение к сети или VPN.';
+        loader.innerHTML = 'Ошибка: файл aframe-master.min.js не найден.';
         return;
       }
 
@@ -138,10 +171,10 @@
 
         setPanelText('tutorial-text-plane', [
           'ОБУЧЕНИЕ: ПОЖАРНАЯ БЕЗОПАСНОСТЬ',
-          '1. Вращайте камеру зажатой ЛКМ (или WASD)',
-          '2. Кликайте по зеленым кругам для телепортации',
+          '1. Вращайте камеру пальцем / мышью',
+          '2. Наведите зелёный прицел на объект и нажмите на экран',
           '3. Нажмите НАЧАТЬ для старта'
-        ], '#FFFFFF', 32);
+        ], '#FFFFFF', 30);
 
         setPanelText('btn-start-text', ['НАЧАТЬ'], '#FFFFFF', 64);
         setPanelText('shield-label', ['ПОЖАРНЫЙ ЩИТ'], '#FFFFFF', 56);
@@ -169,37 +202,3 @@
         extinguisher.addEventListener('click', () => {
           if (hasExtinguisher) return;
           hasExtinguisher = true;
-          const handSlot = document.getElementById('hand-slot');
-          extinguisher.parentNode.removeChild(extinguisher);
-          extinguisher.setAttribute('position', '0 0 0');
-          extinguisher.setAttribute('rotation', '15 0 0');
-          extinguisher.setAttribute('scale', '0.7 0.7 0.7');
-          handSlot.appendChild(extinguisher);
-
-          setPanelText('status-text-plane', ['Огнетушитель взят! Кликните по огню на столе.'], '#90CDF4', 38);
-          playTone(660, 'sine', 0.25);
-        });
-
-        document.getElementById('fire-zone').addEventListener('click', () => {
-          if (fireExtinguished) return;
-          if (!hasExtinguisher) {
-            setPanelText('status-text-plane', ['ОПАСНО! Сначала возьмите огнетушитель слева!'], '#FC8181', 38);
-            playTone(150, 'sawtooth', 0.4);
-            return;
-          }
-          fireExtinguished = true;
-          document.getElementById('fire-zone').setAttribute('visible', 'false');
-          setPanelText('status-text-plane', ['ОТЛИЧНО! Возгорание ликвидировано!'], '#68D391', 42);
-          playTone(880, 'sine', 0.5);
-        });
-      };
-
-      if (scene.hasLoaded) {
-        initScene();
-      } else {
-        scene.addEventListener('loaded', initScene);
-      }
-    });
-  </script>
-</body>
-</html>
