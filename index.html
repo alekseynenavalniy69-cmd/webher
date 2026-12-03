@@ -29,15 +29,11 @@
   <div id="fps-counter">FPS: 60</div>
   <div id="crosshair"></div>
 
-  <a-scene background="color: #1a202c" loading-screen="enabled: false">
-    
-    
-      <a-camera id="camera" 
-                look-controls="magicWindowTrackingEnabled: false; touchEnabled: true; mouseEnabled: true" 
-                wasd-controls="acceleration: 20">
-        
-      </a-camera>
-    
+  <a-scene background="color: #1a202c" loading-screen="enabled: false" renderer="antialias: true; powerPreference: high-performance">
+    <a-camera id="camera"
+              look-controls="magicWindowTrackingEnabled: false; touchEnabled: true; mouseEnabled: true"
+              wasd-controls="acceleration: 20">
+    </a-camera>
 
     <a-light type="ambient" color="#ffffff" intensity="0.85"></a-light>
     <a-light id="dir-light" type="directional" intensity="0.6"></a-light>
@@ -51,19 +47,15 @@
     <a-plane id="wall-right" width="10" height="3.5" color="#CBD5E0"></a-plane>
 
     <!-- Панель обучения -->
-    
-      <a-plane width="2.9" height="1.5" color="#1A202C"></a-plane>
-      <a-plane id="tutorial-text-plane" width="2.7" height="0.9" material="transparent: true"></a-plane>
-      <a-box id="btn-start" class="clickable" width="1.1" height="0.28" depth="0.05" color="#38A169">
-        <a-plane id="btn-start-text" width="1.0" height="0.22" material="transparent: true"></a-plane>
-      </a-box>
-    
+    <a-plane id="tutorial-panel" width="2.9" height="1.5" color="#1A202C"></a-plane>
+    <a-plane id="tutorial-text-plane" width="2.7" height="0.9" material="transparent: true"></a-plane>
+    <a-box id="btn-start" class="clickable" width="1.1" height="0.28" depth="0.05" color="#38A169">
+      <a-plane id="btn-start-text" width="1.0" height="0.22" material="transparent: true"></a-plane>
+    </a-box>
 
     <!-- Табло статуса -->
-    
-      <a-plane width="4.6" height="0.65" color="#2D3748"></a-plane>
-      <a-plane id="status-text-plane" width="4.4" height="0.55" material="transparent: true"></a-plane>
-    
+    <a-plane id="status-board" width="4.6" height="0.65" color="#2D3748"></a-plane>
+    <a-plane id="status-text-plane" width="4.4" height="0.55" material="transparent: true"></a-plane>
 
     <!-- Точки телепортации -->
     <a-circle id="pad-1" class="clickable teleport-pad" radius="0.45" color="#48BB78"></a-circle>
@@ -73,90 +65,110 @@
     <a-circle id="pad-5" class="clickable teleport-pad" radius="0.45" color="#48BB78"></a-circle>
 
     <!-- Электрощиток -->
-    
-      <a-box width="0.9" height="1.1" depth="0.12" color="#718096"></a-box>
-      <a-plane id="breaker-label" width="0.85" height="0.25" material="transparent: true"></a-plane>
-      <a-box id="breaker-switch" class="clickable" width="0.35" height="0.35" depth="0.1" color="#E53E3E"></a-box>
-    
+    <a-box id="breaker-group" width="0.9" height="1.1" depth="0.12" color="#718096"></a-box>
+    <a-plane id="breaker-label" width="0.85" height="0.25" material="transparent: true"></a-plane>
+    <a-box id="breaker-switch" class="clickable" width="0.35" height="0.35" depth="0.1" color="#E53E3E"></a-box>
 
     <!-- Пожарный щит -->
-    
-      <a-box width="1.6" height="1.5" depth="0.05" color="#C53030"></a-box>
-      <a-plane id="shield-label" width="1.5" height="0.25" material="transparent: true"></a-plane>
-      <a-cylinder id="ext-water" class="clickable" radius="0.11" height="0.55" color="#3182CE">
-        <a-plane id="lbl-water" width="0.22" height="0.22" material="transparent: true"></a-plane>
-      </a-cylinder>
-      <a-cylinder id="ext-co2" class="clickable" radius="0.11" height="0.55" color="#2D3748">
-        <a-plane id="lbl-co2" width="0.22" height="0.22" material="transparent: true"></a-plane>
-      </a-cylinder>
-    
+    <a-box id="shield-group" width="1.6" height="1.5" depth="0.05" color="#C53030"></a-box>
+    <a-plane id="shield-label" width="1.5" height="0.25" material="transparent: true"></a-plane>
+    <a-cylinder id="ext-water" class="clickable" radius="0.11" height="0.55" color="#3182CE">
+      <a-plane id="lbl-water" width="0.22" height="0.22" material="transparent: true"></a-plane>
+    </a-cylinder>
+    <a-cylinder id="ext-co2" class="clickable" radius="0.11" height="0.55" color="#2D3748">
+      <a-plane id="lbl-co2" width="0.22" height="0.22" material="transparent: true"></a-plane>
+    </a-cylinder>
 
     <!-- Стол с огнём -->
-    
+    <a-entity id="table-group">
       <a-box id="table-top" width="2" height="0.08" depth="1" color="#8B5A2B"></a-box>
       <a-box id="table-leg1" width="0.1" height="0.75" depth="0.9" color="#2D3748"></a-box>
       <a-box id="table-leg2" width="0.1" height="0.75" depth="0.9" color="#2D3748"></a-box>
-      
+      <a-entity id="fire-zone">
         <a-cone id="fire-cone" class="clickable" radius-bottom="0.35" radius-top="0.02" height="0.7" color="#DD6B20"></a-cone>
         <a-sphere id="fire-core" class="clickable" radius="0.25" color="#ECC94B" opacity="0.85"></a-sphere>
-      
-    
+      </a-entity>
+    </a-entity>
 
     <!-- Выход -->
-    
+    <a-entity id="exit-group">
       <a-box id="exit-door" class="clickable" width="1.2" height="2.2" depth="0.08" color="#2F855A"></a-box>
       <a-plane id="exit-label" width="1.2" height="0.3" material="transparent: true"></a-plane>
-    
+    </a-entity>
 
+    <!-- Слот для огнетушителя в руке -->
+    <a-entity id="hand-slot"></a-entity>
   </a-scene>
 
   <script>
+    'use strict';
+
+    const DEG2RAD = Math.PI / 180;
+    const sceneEl = document.querySelector('a-scene');
+    const fpsDisplay = document.getElementById('fps-counter');
+
+    // --- FPS ---
+    let frames = 0;
+    let lastTime = performance.now();
+    function updateFPS(now) {
+      frames++;
+      if (now - lastTime >= 1000) {
+        fpsDisplay.textContent = 'FPS: ' + frames;
+        frames = 0;
+        lastTime = now;
+      }
+      requestAnimationFrame(updateFPS);
+    }
+    requestAnimationFrame(updateFPS);
+
+    // --- Позиционирование ---
     function place(id, x, y, z, rx, ry, rz) {
       const el = document.getElementById(id);
       if (!el || !el.object3D) return;
       el.object3D.position.set(x, y, z);
       if (rx !== undefined) {
         el.object3D.rotation.set(
-          THREE.MathUtils.degToRad(rx),
-          THREE.MathUtils.degToRad(ry || 0),
-          THREE.MathUtils.degToRad(rz || 0)
+          (rx || 0) * DEG2RAD,
+          (ry || 0) * DEG2RAD,
+          (rz || 0) * DEG2RAD
         );
       }
-      el.object3D.updateMatrixWorld(true);
     }
 
-    let frames = 0, lastTime = performance.now();
-    const fpsDisplay = document.getElementById('fps-counter');
-    function updateFPS() {
-      frames++;
-      const now = performance.now();
-      if (now - lastTime >= 1000) {
-        fpsDisplay.textContent = 'FPS: ' + frames;
-        frames = 0; lastTime = now;
-      }
-      requestAnimationFrame(updateFPS);
-    }
-    requestAnimationFrame(updateFPS);
-
+    // --- Текст на панелях (с кэшем текстур) ---
+    const panelCache = new Map();
     function setPanelText(elementId, textLines, color, fontSize) {
       const el = document.getElementById(elementId);
       if (!el) return;
-      const canvas = document.createElement('canvas');
-      canvas.width = 1024; canvas.height = 256;
-      const ctx = canvas.getContext('2d');
+
+      let entry = panelCache.get(elementId);
+      if (!entry) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1024;
+        canvas.height = 256;
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.minFilter = THREE.LinearFilter;
+        texture.magFilter = THREE.LinearFilter;
+        entry = { canvas, ctx: canvas.getContext('2d'), texture };
+        panelCache.set(elementId, entry);
+      }
+
+      const { canvas, ctx, texture } = entry;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = color || '#FFFFFF';
       ctx.font = 'bold ' + (fontSize || 36) + 'px Arial, sans-serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
 
       const lineHeight = (fontSize || 36) * 1.35;
       const startY = (canvas.height - (textLines.length - 1) * lineHeight) / 2;
       textLines.forEach((line, idx) => ctx.fillText(line, canvas.width / 2, startY + idx * lineHeight));
 
-      const texture = new THREE.CanvasTexture(canvas);
+      texture.needsUpdate = true;
       el.setAttribute('material', 'src', texture);
     }
 
+    // --- Звук ---
     let audioCtx = null;
     function playTone(freq, type, duration) {
       try {
@@ -168,16 +180,23 @@
         osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
         gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(); osc.stop(audioCtx.currentTime + duration);
-      } catch (e) {}
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+        osc.onended = () => { osc.disconnect(); gain.disconnect(); };
+      } catch (e) { /* ignore */ }
     }
 
+    // --- Состояние ---
     let initialized = false;
+    let powerOff = false;
+    let hasCO2 = false;
+    let fireOut = false;
+
+    // --- Инициализация сцены ---
     function initAll() {
       if (initialized) return;
-      const sceneEl = document.querySelector('a-scene');
-      if (!sceneEl || !sceneEl.object3D) return;
       initialized = true;
 
       place('rig', 0, 0, 3.5, 0, 0, 0);
@@ -227,141 +246,166 @@
       place('exit-label', 0, 2.4, 0.03, 0, 0, 0);
 
       setPanelText('tutorial-text-plane', [
-Используйте код с осторожностью.
-'ОБУЧЕНИЕ: ПОЖАРНАЯ БЕЗОПАСНОСТЬ',
-'1. Крутите обзор мышью или пальцем',
-'2. Наведите курсор на объект и кликните',
-'3. Нажмите НАЧАТЬ для старта'
-], '#FFFFFF', 30);
-setPanelText('btn-start-text', ['НАЧАТЬ'], '#FFFFFF', 64);
-setPanelText('breaker-label', ['ЩИТОК: ВКЛ'], '#FEB2B2', 52);
-setPanelText('shield-label', ['ВЫБЕРИТЕ ОГНЕТУШИТЕЛЬ'], '#FFFFFF', 46);
-setPanelText('lbl-water', ['ВОДА'], '#FFFFFF', 64);
-setPanelText('lbl-co2', ['ОУ (CO2)'], '#FFFFFF', 56);
-setPanelText('exit-label', ['ВЫХОД'], '#68D391', 64);
-setPanelText('status-text-plane', ['Задача: Нажмите НАЧАТЬ для старта'], '#FBD38D', 38);
-let powerOff = false, hasCO2 = false, fireOut = false;
-const raycaster = new THREE.Raycaster();
-const pointer = new THREE.Vector2();
-let downX = 0, downY = 0;
-window.addEventListener('pointerdown', (e) => {
-downX = e.clientX;
-downY = e.clientY;
-});
-window.addEventListener('pointerup', (e) => {
-if (Math.hypot(e.clientX - downX, e.clientY - downY) > 10) return;
-const camEl = document.getElementById('camera');
-const camera = camEl ? camEl.getObject3D('camera') : null;
-if (!camera) return;
-if (e.pointerType === 'mouse') {
-pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
-} else {
-pointer.set(0, 0);
-}
-raycaster.setFromCamera(pointer, camera);
-const clickables = [];
-document.querySelectorAll('.clickable').forEach(el => {
-if (el.object3D && el.getAttribute('visible') !== 'false' && el.getAttribute('visible') !== false) {
-clickables.push(el.object3D);
-}
-});
-const intersects = raycaster.intersectObjects(clickables, true);
-if (intersects.length > 0) {
-let obj = intersects[0].object;
-while (obj && (!obj.el || !obj.el.classList.contains('clickable'))) {
-obj = obj.parent;
-}
-if (obj && obj.el) {
-handleInteract(obj.el.id, obj.el);
-}
-}
-});
-function handleInteract(id, el) {
-if (id === 'btn-start') {
-document.getElementById('tutorial-panel').setAttribute('visible', 'false');
-setPanelText('status-text-plane', ['ШАГ 1: Возгорание! Обесточьте щиток справа!'], '#FEB2B2', 34);
-playTone(520, 'sine', 0.2);
-return;
-}
-if (el.classList.contains('teleport-pad')) {
-const p = el.object3D.position;
-place('rig', p.x, 0, p.z);
-playTone(320, 'triangle', 0.15);
-return;
-}
-if (id === 'breaker-switch') {
-if (powerOff) return;
-powerOff = true;
-el.setAttribute('color', '#48BB78');
-setPanelText('breaker-label', ['ЩИТОК: ОТКЛ'], '#68D391', 52);
-setPanelText('status-text-plane', ['ШАГ 2: Ток отключён! Возьмите огнетушитель слева.'], '#90CDF4', 34);
-playTone(600, 'sine', 0.25);
-return;
-}
-if (id === 'ext-water') {
-setPanelText('status-text-plane', ['ОШИБКА! Водой тушить технику опасно! Берите ОУ.'], '#FC8181', 32);
-playTone(150, 'sawtooth', 0.4);
-return;
-}
-if (id === 'ext-co2') {
-if (!powerOff) {
-setPanelText('status-text-plane', ['Сначала отключите электричество на щитке справа!'], '#FC8181', 34);
-playTone(150, 'sawtooth', 0.35);
-return;
-}
-if (hasCO2) return;
-hasCO2 = true;
-const handSlot = document.getElementById('hand-slot');
-el.parentNode.removeChild(el);
-handSlot.appendChild(el);
-setTimeout(() => {
-place('ext-co2', 0, 0, 0, 15, 0, 0);
-el.object3D.scale.set(0.7, 0.7, 0.7);
-}, 50);
-setPanelText('status-text-plane', ['ШАГ 3: Огнетушитель ОУ взят! Потушите огонь.'], '#90CDF4', 34);
-playTone(660, 'sine', 0.25);
-return;
-}
-if (id === 'fire-zone' || id === 'fire-cone' || id === 'fire-core') {
-if (fireOut) return;
-if (!hasCO2) {
-setPanelText('status-text-plane', ['ОПАСНО! Нужен углекислотный огнетушитель (ОУ)!'], '#FC8181', 34);
-playTone(150, 'sawtooth', 0.4);
-return;
-}
-fireOut = true;
-document.getElementById('fire-zone').setAttribute('visible', 'false');
-setPanelText('status-text-plane', ['ШАГ 4: Огонь потушен! Откройте дверь ВЫХОД.'], '#68D391', 32);
-playTone(780, 'sine', 0.35);
-return;
-}
-if (id === 'exit-door') {
-if (!fireOut) {
-setPanelText('status-text-plane', ['Нельзя уходить, пока не потушен огонь!'], '#FC8181', 32);
-playTone(150, 'sawtooth', 0.35);
-return;
-}
-place('exit-door', -0.5, 1.1, 0.5, 0, 75, 0);
-setPanelText('status-text-plane', ['ПОБЕДА! Сценарий пожарной безопасности пройден!'], '#68D391', 34);
-playTone(980, 'sine', 0.6);
-}
-}
-}
-// Немедленный запуск как только DOM и Three.js готовы
-const bootInterval = setInterval(() => {
-if (typeof THREE !== 'undefined' && document.querySelector('a-scene') && document.querySelector('a-scene').object3D) {
-initAll();
-clearInterval(bootInterval);
-}
-}, 100);
+        'ОБУЧЕНИЕ: ПОЖАРНАЯ БЕЗОПАСНОСТЬ',
+        '1. Крутите обзор мышью или пальцем',
+        '2. Наведите курсор на объект и кликните',
+        '3. Нажмите НАЧАТЬ для старта'
+      ], '#FFFFFF', 30);
+      setPanelText('btn-start-text', ['НАЧАТЬ'], '#FFFFFF', 64);
+      setPanelText('breaker-label', ['ЩИТОК: ВКЛ'], '#FEB2B2', 52);
+      setPanelText('shield-label', ['ВЫБЕРИТЕ ОГНЕТУШИТЕЛЬ'], '#FFFFFF', 46);
+      setPanelText('lbl-water', ['ВОДА'], '#FFFFFF', 64);
+      setPanelText('lbl-co2', ['ОУ (CO2)'], '#FFFFFF', 56);
+      setPanelText('exit-label', ['ВЫХОД'], '#68D391', 64);
+      setPanelText('status-text-plane', ['Задача: Нажмите НАЧАТЬ для старта'], '#FBD38D', 38);
 
+      refreshClickables();
+    }
 
+    // --- Raycast ---
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downX = 0, downY = 0, pointerDown = false;
 
-### Что убрано:
-* Убрал искусственную плашку `Загрузка 3D-сцены...` и отключил стандартный экран загрузки A-Frame (`loading-screen="enabled: false"`), чтобы сцена открывалась за доли секунды без зависаний.
-* Скрыл кнопку очков VR через CSS (`.a-enter-vr { display: none !important; }`), чтобы не было конфликтов с движком.
+    // Кэш кликабельных object3D. Обновляется при изменении DOM.
+    let clickableCache = [];
+    function refreshClickables() {
+      clickableCache = [];
+      document.querySelectorAll('.clickable').forEach(el => {
+        if (!el.object3D) return;
+        const visible = el.getAttribute('visible');
+        if (visible === 'false' || visible === false) return;
+        clickableCache.push(el.object3D);
+      });
+    }
 
-<FollowUp>
-Обнови `index.html`, подожди 40–60 секунд и проверь в Инкогнито (`Ctrl + Shift + N`): теперь комната должна открываться мгновенно, а клики — работать с первого нажатия. Напиши, как прошло!
-</FollowUp>
+    sceneEl.addEventListener('pointerdown', (e) => {
+      downX = e.clientX;
+      downY = e.clientY;
+      pointerDown = true;
+    }, { passive: true });
+
+    sceneEl.addEventListener('pointercancel', () => { pointerDown = false; }, { passive: true });
+
+    sceneEl.addEventListener('pointerup', (e) => {
+      if (!pointerDown) return;
+      pointerDown = false;
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) > 10) return;
+
+      const camEl = document.getElementById('camera');
+      const camera = camEl ? camEl.getObject3D('camera') : null;
+      if (!camera) return;
+
+      if (e.pointerType === 'mouse') {
+        pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+        pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      } else {
+        pointer.set(0, 0); // тап — по центру (кроссхэйр)
+      }
+
+      raycaster.setFromCamera(pointer, camera);
+      const intersects = raycaster.intersectObjects(clickableCache, true);
+      if (intersects.length === 0) return;
+
+      let obj = intersects[0].object;
+      while (obj && (!obj.el || !obj.el.classList.contains('clickable'))) {
+        obj = obj.parent;
+      }
+      if (obj && obj.el) handleInteract(obj.el.id, obj.el);
+    }, { passive: true });
+
+    // --- Обработка взаимодействий ---
+    function handleInteract(id, el) {
+      if (id === 'btn-start') {
+        const panel = document.getElementById('tutorial-panel');
+        if (panel) panel.setAttribute('visible', 'false');
+        const textPlane = document.getElementById('tutorial-text-plane');
+        if (textPlane) textPlane.setAttribute('visible', 'false');
+        setPanelText('status-text-plane', ['ШАГ 1: Возгорание! Обесточьте щиток справа!'], '#FEB2B2', 34);
+        playTone(520, 'sine', 0.2);
+        refreshClickables();
+        return;
+      }
+
+      if (el.classList.contains('teleport-pad')) {
+        const p = el.object3D.position;
+        place('rig', p.x, 0, p.z);
+        playTone(320, 'triangle', 0.15);
+        return;
+      }
+
+      if (id === 'breaker-switch') {
+        if (powerOff) return;
+        powerOff = true;
+        el.setAttribute('color', '#48BB78');
+        setPanelText('breaker-label', ['ЩИТОК: ОТКЛ'], '#68D391', 52);
+        setPanelText('status-text-plane', ['ШАГ 2: Ток отключён! Возьмите огнетушитель слева.'], '#90CDF4', 34);
+        playTone(600, 'sine', 0.25);
+        return;
+      }
+
+      if (id === 'ext-water') {
+        setPanelText('status-text-plane', ['ОШИБКА! Водой тушить технику опасно! Берите ОУ.'], '#FC8181', 32);
+        playTone(150, 'sawtooth', 0.4);
+        return;
+      }
+
+      if (id === 'ext-co2') {
+        if (!powerOff) {
+          setPanelText('status-text-plane', ['Сначала отключите электричество на щитке справа!'], '#FC8181', 34);
+          playTone(150, 'sawtooth', 0.35);
+          return;
+        }
+        if (hasCO2) return;
+        hasCO2 = true;
+
+        const handSlot = document.getElementById('hand-slot');
+        if (handSlot && el.parentNode) {
+          el.parentNode.removeChild(el);
+          handSlot.appendChild(el);
+          el.object3D.position.set(0, 0, 0);
+          el.object3D.rotation.set(15 * DEG2RAD, 0, 0);
+          el.object3D.scale.set(0.7, 0.7, 0.7);
+        }
+        setPanelText('status-text-plane', ['ШАГ 3: Огнетушитель ОУ взят! Потушите огонь.'], '#90CDF4', 34);
+        playTone(660, 'sine', 0.25);
+        refreshClickables();
+        return;
+      }
+
+      if (id === 'fire-zone' || id === 'fire-cone' || id === 'fire-core') {
+        if (fireOut) return;
+        if (!hasCO2) {
+          setPanelText('status-text-plane', ['ОПАСНО! Нужен углекислотный огнетушитель (ОУ)!'], '#FC8181', 34);
+          playTone(150, 'sawtooth', 0.4);
+          return;
+        }
+        fireOut = true;
+        document.getElementById('fire-zone').setAttribute('visible', 'false');
+        setPanelText('status-text-plane', ['ШАГ 4: Огонь потушен! Откройте дверь ВЫХОД.'], '#68D391', 32);
+        playTone(780, 'sine', 0.35);
+        refreshClickables();
+        return;
+      }
+
+      if (id === 'exit-door') {
+        if (!fireOut) {
+          setPanelText('status-text-plane', ['Нельзя уходить, пока не потушен огонь!'], '#FC8181', 32);
+          playTone(150, 'sawtooth', 0.35);
+          return;
+        }
+        place('exit-door', -0.5, 1.1, 0.5, 0, 75, 0);
+        setPanelText('status-text-plane', ['ПОБЕДА! Сценарий пожарной безопасности пройден!'], '#68D391', 34);
+        playTone(980, 'sine', 0.6);
+      }
+    }
+
+    // --- Запуск: ждём загрузку сцены (а не опрашиваем THREE) ---
+    if (sceneEl.hasLoaded) {
+      initAll();
+    } else {
+      sceneEl.addEventListener('loaded', initAll, { once: true });
+    }
+  </script>
+</body>
+</html>
