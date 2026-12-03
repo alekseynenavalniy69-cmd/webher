@@ -141,7 +141,7 @@
 
   </a-scene>
 
-  <script>
+   <script>
     'use strict';
 
     const sceneEl = document.querySelector('a-scene');
@@ -277,10 +277,18 @@
     let fireOut = false;
 
     // --- Анимация огня ---
-    function startFireEffect(containerId, lightId) {
+    // Мы сохраняем статус анимации для каждого огня, чтобы можно было запускать/останавливать
+    const fireAnimations = { '1': { active: false, id: null }, '2': { active: false, id: null } };
+
+    function startFireEffect(zoneNum, containerId, lightId) {
       const container = document.getElementById(containerId);
       const fireLight = document.getElementById(lightId);
       if (!container) return;
+
+      // Очищаем старые частицы, если они были
+      while (container.firstChild) {
+        container.removeChild(container.firstChild);
+      }
 
       const fireColors = ['#E53E3E', '#DD6B20', '#ECC94B'];
       const particles = [];
@@ -310,8 +318,10 @@
         });
       }
 
+      fireAnimations[zoneNum].active = true;
+
       function animateFire() {
-        if (fireOut) return; // Останавливаем, если потушен
+        if (!fireAnimations[zoneNum].active) return; // Останавливаем, если неактивно
         
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
@@ -330,9 +340,19 @@
           p.el.object3D.rotation.y += 0.03;
         }
         if (fireLight) fireLight.setAttribute('intensity', 1.3 + Math.random() * 0.5);
-        requestAnimationFrame(animateFire);
+        fireAnimations[zoneNum].id = requestAnimationFrame(animateFire);
       }
+      
+      if (fireAnimations[zoneNum].id) cancelAnimationFrame(fireAnimations[zoneNum].id);
       animateFire();
+    }
+
+    function stopFireEffect(zoneNum) {
+      fireAnimations[zoneNum].active = false;
+      if (fireAnimations[zoneNum].id) {
+        cancelAnimationFrame(fireAnimations[zoneNum].id);
+        fireAnimations[zoneNum].id = null;
+      }
     }
 
     // --- Загрузка Уровня ---
@@ -362,16 +382,20 @@
       // Сброс двери
       place('exit-door', 0, 1.1, 0, 0, 0, 0);
 
-      // Скрываем огни
+      // Останавливаем и скрываем все огни
+      stopFireEffect('1');
+      stopFireEffect('2');
       document.getElementById('table-group').setAttribute('visible', 'false');
       document.getElementById('floor-fire-group').setAttribute('visible', 'false');
 
-      // Включаем нужный огонь
+      // Включаем нужный огонь и запускаем его анимацию
       if (lvl.fireLocation === 'table' || lvl.fireLocation === 'both') {
         document.getElementById('table-group').setAttribute('visible', 'true');
+        startFireEffect('1', 'fire-particles-1', 'fire-light-1');
       }
       if (lvl.fireLocation === 'floor' || lvl.fireLocation === 'both') {
         document.getElementById('floor-fire-group').setAttribute('visible', 'true');
+        startFireEffect('2', 'fire-particles-2', 'fire-light-2');
       }
 
       // Обновляем тексты
@@ -399,10 +423,6 @@
       setPanelText('lbl-water', ['ВОДА'], '#FFFFFF', 64);
       setPanelText('lbl-co2', ['ОУ (CO2)'], '#FFFFFF', 56);
       setPanelText('exit-label', ['ВЫХОД'], '#68D391', 64);
-
-      // Запускаем анимации огня
-      startFireEffect('fire-particles-1', 'fire-zone-1');
-      startFireEffect('fire-particles-2', 'fire-zone-2');
 
       loadLevel(0); // Стартуем с первого уровня
     }
@@ -534,7 +554,8 @@
         return;
       }
 
-      if (id === 'fire-zone-1' || id === 'fire-zone-2' || id === 'fire-hitbox') {
+      // --- ИСПРАВЛЕНИЕ: Клик по огню (хитбоксам) ---
+      if (el.classList.contains('fire-hitbox')) {
         if (fireOut) return;
         
         const correctExt = currentLevel.requiresExtinguisher;
