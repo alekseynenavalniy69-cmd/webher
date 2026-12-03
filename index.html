@@ -22,14 +22,12 @@
       transform: translate(-50%, -50%); border: 2px solid #00FF88;
       border-radius: 50%; pointer-events: none; z-index: 998;
     }
-    /* Убрали скрытие кнопки VR, теперь она снова видна */
   </style>
 </head>
 <body>
   <div id="fps-counter">FPS: 60</div>
   <div id="crosshair"></div>
 
-  <!-- Убрали vr-mode-ui="enabled: false", чтобы вернуть кнопку VR -->
   <a-scene background="color: #1a202c" loading-screen="enabled: false"
            renderer="antialias: true; powerPreference: high-performance">
 
@@ -67,16 +65,11 @@
     <a-plane id="status-board" width="4.6" height="0.65" color="#2D3748" position="0 3.2 -4.92" scale="1.5 1.5 1.5"></a-plane>
     <a-plane id="status-text-plane" width="4.4" height="0.55" material="transparent: true" position="0 3.2 -4.9" scale="1.5 1.5 1.5"></a-plane>
 
-    <!-- ТОЧКИ ТЕЛЕПОРТАЦИИ (Аккуратно расставлены по комнате) -->
-    <!-- 1. Стартовая (где стоим) -->
+    <!-- ТОЧКИ ТЕЛЕПОРТАЦИИ -->
     <a-circle id="pad-1" class="clickable teleport-pad" radius="0.45" color="#48BB78" position="0 0.02 3.5" rotation="-90 0 0"></a-circle>
-    <!-- 2. У стола с огнем -->
     <a-circle id="pad-2" class="clickable teleport-pad" radius="0.45" color="#48BB78" position="2.3 0.02 -1.5" rotation="-90 0 0"></a-circle>
-    <!-- 3. У электрощитка (справа) -->
     <a-circle id="pad-3" class="clickable teleport-pad" radius="0.45" color="#48BB78" position="3.5 0.02 1.5" rotation="-90 0 0"></a-circle>
-    <!-- 4. У пожарного щита (слева) -->
     <a-circle id="pad-4" class="clickable teleport-pad" radius="0.45" color="#48BB78" position="-3.5 0.02 0" rotation="-90 0 0"></a-circle>
-    <!-- 5. У двери выхода -->
     <a-circle id="pad-5" class="clickable teleport-pad" radius="0.45" color="#48BB78" position="-2.2 0.02 -3.5" rotation="-90 0 0"></a-circle>
 
     <!-- ЭЛЕКТРОЩИТОК -->
@@ -102,9 +95,6 @@
         <a-cylinder radius="0.115" height="0.1" color="#2B6CB0" position="0 0.22 0"></a-cylinder>
         <a-cylinder radius="0.05" height="0.1" color="#2B6CB0" position="0 0.32 0"></a-cylinder>
         <a-torus radius="0.06" radius-tubular="0.015" color="#2B6CB0" rotation="90 0 0" position="0 0.4 0"></a-torus>
-        <a-torus radius="0.08" radius-tubular="0.01" color="#1A202C" rotation="0 90 0" position="0.1 0.2 0.05" arc="180"></a-torus>
-        <a-cylinder radius="0.03" height="0.04" color="#FFFFFF" rotation="0 0 90" position="0.08 0.35 0"></a-cylinder>
-        <a-circle radius="0.02" color="#E53E3E" rotation="0 90 0" position="0.11 0.35 0"></a-circle>
         <a-plane id="lbl-water" width="0.15" height="0.15" material="transparent: true" position="0 0 0.12"></a-plane>
       </a-entity>
       
@@ -114,14 +104,12 @@
         <a-cylinder radius="0.115" height="0.1" color="#1A202C" position="0 0.22 0"></a-cylinder>
         <a-cylinder radius="0.05" height="0.1" color="#1A202C" position="0 0.32 0"></a-cylinder>
         <a-torus radius="0.06" radius-tubular="0.015" color="#1A202C" rotation="90 0 0" position="0 0.4 0"></a-torus>
-        <a-cone radius-bottom="0.08" radius-top="0.03" height="0.25" color="#000000" rotation="45 0 0" position="0 0.45 0.1"></a-cone>
-        <a-cylinder radius="0.015" height="0.25" color="#1A202C" rotation="-45 0 0" position="0 0.3 0.08"></a-cylinder>
         <a-plane id="lbl-co2" width="0.15" height="0.15" material="transparent: true" position="0 0 0.12"></a-plane>
       </a-entity>
     </a-entity>
 
     <!-- СТОЛ С ОГНЕМ -->
-    <a-entity id="table-group" position="2.3 0 -3.5" scale="1.5 1.5 1.5">
+    <a-entity id="table-group" position="2.3 0 -3.5" scale="1.5 1.5 1.5" visible="false">
       <a-cylinder radius="0.05" height="0.75" color="#4A5568" position="-0.8 0.37 -0.4"></a-cylinder>
       <a-cylinder radius="0.05" height="0.75" color="#4A5568" position="0.8 0.37 -0.4"></a-cylinder>
       <a-cylinder radius="0.05" height="0.75" color="#4A5568" position="-0.8 0.37 0.4"></a-cylinder>
@@ -129,10 +117,19 @@
       <a-box width="2" height="0.08" depth="1" color="#8B5A2B" position="0 0.75 0"></a-box>
       <a-box width="2.02" height="0.02" depth="1.02" color="#C53030" position="0 0.79 0"></a-box>
 
-      <a-entity id="fire-zone" position="0 1.2 0">
-        <a-cylinder id="fire-hitbox" class="clickable" radius="0.35" height="0.85" position="0 0.25 0" material="opacity: 0; transparent: true; visible: false"></a-cylinder>
-        <a-entity id="fire-particles"></a-entity>
-        <a-light id="fire-light" type="point" color="#DD6B20" intensity="1.5" distance="4" position="0 0.3 0"></a-light>
+      <a-entity id="fire-zone-1" position="0 1.2 0">
+        <a-cylinder class="clickable fire-hitbox" radius="0.35" height="0.85" position="0 0.25 0" material="opacity: 0; transparent: true; visible: false"></a-cylinder>
+        <a-entity id="fire-particles-1"></a-entity>
+        <a-light type="point" color="#DD6B20" intensity="1.5" distance="4" position="0 0.3 0"></a-light>
+      </a-entity>
+    </a-entity>
+
+    <!-- ОГОНЬ НА ПОЛУ -->
+    <a-entity id="floor-fire-group" position="-1 0 0" visible="false">
+       <a-entity id="fire-zone-2" position="0 0.5 0">
+        <a-cylinder class="clickable fire-hitbox" radius="0.5" height="1" position="0 0 0" material="opacity: 0; transparent: true; visible: false"></a-cylinder>
+        <a-entity id="fire-particles-2"></a-entity>
+        <a-light type="point" color="#DD6B20" intensity="1.5" distance="4" position="0 0 0"></a-light>
       </a-entity>
     </a-entity>
 
@@ -227,16 +224,62 @@
       } catch (e) { /* ignore */ }
     }
 
+    // --- Конфигурация уровней ---
+    const LEVELS = [
+      {
+        id: 1,
+        title: 'УРОВЕНЬ 1: Классика',
+        description: 'Обесточьте щиток и потушите огонь на столе (ОУ).',
+        requiresPowerOff: true,
+        requiresExtinguisher: 'co2',
+        fireLocation: 'table'
+      },
+      {
+        id: 2,
+        title: 'УРОВЕНЬ 2: Вода!',
+        description: 'Возгорание бумаги! Электричество не трогаем.',
+        requiresPowerOff: false,
+        requiresExtinguisher: 'water',
+        fireLocation: 'table'
+      },
+      {
+        id: 3,
+        title: 'УРОВЕНЬ 3: Блокировка',
+        description: 'Огонь на полу. Нужен ОУ, а затем обесточьте щиток.',
+        requiresPowerOff: true,
+        requiresExtinguisher: 'co2',
+        fireLocation: 'floor'
+      },
+      {
+        id: 4,
+        title: 'УРОВЕНЬ 4: Ложная тревога',
+        description: 'Пожара нет! Ничего не трогайте и просто уходите.',
+        requiresPowerOff: false,
+        requiresExtinguisher: null,
+        fireLocation: 'none'
+      },
+      {
+        id: 5,
+        title: 'УРОВЕНЬ 5: Финал',
+        description: 'Огонь на полу и на столе. Сначала ОУ, потом ток.',
+        requiresPowerOff: true,
+        requiresExtinguisher: 'co2',
+        fireLocation: 'both'
+      }
+    ];
+
     // --- Состояние ---
     let initialized = false;
+    let currentLevel = 1;
     let powerOff = false;
     let hasCO2 = false;
+    let hasWater = false;
     let fireOut = false;
 
-    // --- Анимация огня и дыма ---
-    function startFireEffect() {
-      const container = document.getElementById('fire-particles');
-      const fireLight = document.getElementById('fire-light');
+    // --- Анимация огня ---
+    function startFireEffect(containerId, lightId) {
+      const container = document.getElementById(containerId);
+      const fireLight = document.getElementById(lightId);
       if (!container) return;
 
       const fireColors = ['#E53E3E', '#DD6B20', '#ECC94B'];
@@ -268,7 +311,8 @@
       }
 
       function animateFire() {
-        if (fireOut) return;
+        if (fireOut) return; // Останавливаем, если потушен
+        
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
           p.progress += p.speed;
@@ -291,27 +335,76 @@
       animateFire();
     }
 
+    // --- Загрузка Уровня ---
+    function loadLevel(lvlIndex) {
+      const lvl = LEVELS[lvlIndex];
+      currentLevel = lvl;
+      powerOff = false;
+      hasCO2 = false;
+      hasWater = false;
+      fireOut = false;
+
+      // Сброс щитка
+      document.getElementById('breaker-switch').setAttribute('color', '#E53E3E');
+      setPanelText('breaker-label', ['ЩИТОК: ВКЛ'], '#FEB2B2', 52);
+      
+      // Возвращаем огнетушители на щит
+      const handSlot = document.getElementById('hand-slot');
+      if (handSlot && handSlot.children.length > 0) {
+        const child = handSlot.children[0];
+        document.getElementById('shield-group').appendChild(child);
+      }
+      document.getElementById('ext-co2').setAttribute('position', { x: 0.4, y: -0.35, z: 0.15 });
+      document.getElementById('ext-co2').setAttribute('scale', { x: 1, y: 1, z: 1 });
+      document.getElementById('ext-water').setAttribute('position', { x: -0.4, y: -0.35, z: 0.15 });
+      document.getElementById('ext-water').setAttribute('scale', { x: 1, y: 1, z: 1 });
+
+      // Сброс двери
+      place('exit-door', 0, 1.1, 0, 0, 0, 0);
+
+      // Скрываем огни
+      document.getElementById('table-group').setAttribute('visible', 'false');
+      document.getElementById('floor-fire-group').setAttribute('visible', 'false');
+
+      // Включаем нужный огонь
+      if (lvl.fireLocation === 'table' || lvl.fireLocation === 'both') {
+        document.getElementById('table-group').setAttribute('visible', 'true');
+      }
+      if (lvl.fireLocation === 'floor' || lvl.fireLocation === 'both') {
+        document.getElementById('floor-fire-group').setAttribute('visible', 'true');
+      }
+
+      // Обновляем тексты
+      setPanelText('tutorial-text-plane', [
+        lvl.title,
+        lvl.description,
+        '1. Изучите обстановку.',
+        '2. Возьмите правильный инвентарь.',
+        '3. Выполните действия и уходите.'
+      ], '#FFFFFF', 30);
+      
+      setPanelText('status-text-plane', [lvl.title], '#FBD38D', 34);
+
+      document.getElementById('tutorial-group').setAttribute('visible', 'true');
+      refreshClickables();
+    }
+
     // --- Инициализация ---
     function initAll() {
       if (initialized) return;
       initialized = true;
 
-      setPanelText('tutorial-text-plane', [
-        'ОБУЧЕНИЕ: ПОЖАРНАЯ БЕЗОПАСНОСТЬ',
-        '1. Крутите обзор мышью или пальцем',
-        '2. Наведите курсор на объект и кликните',
-        '3. Нажмите НАЧАТЬ для старта'
-      ], '#FFFFFF', 30);
       setPanelText('btn-start-text', ['НАЧАТЬ'], '#FFFFFF', 64);
-      setPanelText('breaker-label', ['ЩИТОК: ВКЛ'], '#FEB2B2', 52);
       setPanelText('shield-label', ['ВЫБЕРИТЕ ОГНЕТУШИТЕЛЬ'], '#FFFFFF', 46);
       setPanelText('lbl-water', ['ВОДА'], '#FFFFFF', 64);
       setPanelText('lbl-co2', ['ОУ (CO2)'], '#FFFFFF', 56);
       setPanelText('exit-label', ['ВЫХОД'], '#68D391', 64);
-      setPanelText('status-text-plane', ['Задача: Нажмите НАЧАТЬ для старта'], '#FBD38D', 38);
 
-      refreshClickables();
-      startFireEffect();
+      // Запускаем анимации огня
+      startFireEffect('fire-particles-1', 'fire-zone-1');
+      startFireEffect('fire-particles-2', 'fire-zone-2');
+
+      loadLevel(0); // Стартуем с первого уровня
     }
 
     // --- Raycast ---
@@ -324,9 +417,18 @@
       clickableCache = [];
       document.querySelectorAll('.clickable').forEach(el => {
         if (!el.object3D) return;
-        const visible = el.getAttribute('visible');
-        if (visible === 'false' || visible === false) return;
-        clickableCache.push(el.object3D);
+        if (el.getAttribute('visible') === 'false' || el.getAttribute('visible') === false) return;
+        
+        // Проверяем видимость родителей
+        let parent = el.parentElement;
+        let isHidden = false;
+        while (parent) {
+          if (parent.getAttribute && (parent.getAttribute('visible') === 'false' || parent.getAttribute('visible') === false)) {
+            isHidden = true; break;
+          }
+          parent = parent.parentElement;
+        }
+        if (!isHidden) clickableCache.push(el.object3D);
       });
     }
 
@@ -367,8 +469,6 @@
     function handleInteract(id, el) {
       if (id === 'btn-start') {
         document.getElementById('tutorial-group').setAttribute('visible', 'false');
-        setPanelText('status-text-plane', ['ШАГ 1: Возгорание! Обесточьте щиток справа!'], '#FEB2B2', 34);
-        playTone(520, 'sine', 0.2);
         refreshClickables();
         return;
       }
@@ -385,64 +485,104 @@
         powerOff = true;
         el.setAttribute('color', '#48BB78');
         setPanelText('breaker-label', ['ЩИТОК: ОТКЛ'], '#68D391', 52);
-        setPanelText('status-text-plane', ['ШАГ 2: Ток отключён! Возьмите огнетушитель слева.'], '#90CDF4', 34);
         playTone(600, 'sine', 0.25);
+        setPanelText('status-text-plane', ['Ток отключен.'], '#90CDF4', 34);
         return;
       }
 
       if (id === 'ext-water') {
-        setPanelText('status-text-plane', ['ОШИБКА! Водой тушить технику опасно! Берите ОУ.'], '#FC8181', 32);
-        playTone(150, 'sawtooth', 0.4);
+        if (currentLevel.requiresExtinguisher === 'water') {
+          if (hasWater) return;
+          hasWater = true;
+          const handSlot = document.getElementById('hand-slot');
+          if (handSlot && el.parentNode) {
+            el.parentNode.removeChild(el);
+            handSlot.appendChild(el);
+            el.setAttribute('position', { x: 0, y: 0, z: 0 });
+            el.setAttribute('rotation', { x: 15, y: 0, z: 0 });
+            el.setAttribute('scale', { x: 0.4, y: 0.4, z: 0.4 });
+          }
+          setPanelText('status-text-plane', ['Водяной взят! Тушите огонь.'], '#90CDF4', 34);
+          playTone(660, 'sine', 0.25);
+          refreshClickables();
+        } else {
+          setPanelText('status-text-plane', ['ОШИБКА! На этом уровне нужен другой инвентарь.'], '#FC8181', 32);
+          playTone(150, 'sawtooth', 0.4);
+        }
         return;
       }
 
       if (id === 'ext-co2') {
-        if (!powerOff) {
-          setPanelText('status-text-plane', ['Сначала отключите электричество на щитке справа!'], '#FC8181', 34);
-          playTone(150, 'sawtooth', 0.35);
-          return;
+        if (currentLevel.requiresExtinguisher === 'co2') {
+          if (hasCO2) return;
+          hasCO2 = true;
+          const handSlot = document.getElementById('hand-slot');
+          if (handSlot && el.parentNode) {
+            el.parentNode.removeChild(el);
+            handSlot.appendChild(el);
+            el.setAttribute('position', { x: 0, y: 0, z: 0 });
+            el.setAttribute('rotation', { x: 15, y: 0, z: 0 });
+            el.setAttribute('scale', { x: 0.4, y: 0.4, z: 0.4 });
+          }
+          setPanelText('status-text-plane', ['ОУ взят! Тушите огонь.'], '#90CDF4', 34);
+          playTone(660, 'sine', 0.25);
+          refreshClickables();
+        } else {
+          setPanelText('status-text-plane', ['ОШИБКА! На этом уровне нужен другой инвентарь.'], '#FC8181', 32);
+          playTone(150, 'sawtooth', 0.4);
         }
-        if (hasCO2) return;
-        hasCO2 = true;
-
-        const handSlot = document.getElementById('hand-slot');
-        if (handSlot && el.parentNode) {
-          el.parentNode.removeChild(el);
-          handSlot.appendChild(el);
-          el.setAttribute('position', { x: 0, y: 0, z: 0 });
-          el.setAttribute('rotation', { x: 15, y: 0, z: 0 });
-          el.setAttribute('scale', { x: 0.4, y: 0.4, z: 0.4 });
-        }
-        setPanelText('status-text-plane', ['ШАГ 3: Огнетушитель ОУ взят! Потушите огонь.'], '#90CDF4', 34);
-        playTone(660, 'sine', 0.25);
-        refreshClickables();
         return;
       }
 
-      if (id === 'fire-zone' || id === 'fire-hitbox') {
+      if (id === 'fire-zone-1' || id === 'fire-zone-2' || id === 'fire-hitbox') {
         if (fireOut) return;
-        if (!hasCO2) {
-          setPanelText('status-text-plane', ['ОПАСНО! Нужен углекислотный огнетушитель (ОУ)!'], '#FC8181', 34);
+        
+        const correctExt = currentLevel.requiresExtinguisher;
+        const hasCorrect = (correctExt === 'co2' && hasCO2) || (correctExt === 'water' && hasWater);
+
+        if (!hasCorrect) {
+          setPanelText('status-text-plane', ['ОПАСНО! Сначала возьмите правильный огнетушитель!'], '#FC8181', 34);
           playTone(150, 'sawtooth', 0.4);
           return;
         }
+        
         fireOut = true;
-        document.getElementById('fire-zone').setAttribute('visible', 'false');
-        setPanelText('status-text-plane', ['ШАГ 4: Огонь потушен! Откройте дверь ВЫХОД.'], '#68D391', 32);
+        document.getElementById('table-group').setAttribute('visible', 'false');
+        document.getElementById('floor-fire-group').setAttribute('visible', 'false');
+        setPanelText('status-text-plane', ['Огонь потушен!'], '#68D391', 32);
         playTone(780, 'sine', 0.35);
         refreshClickables();
         return;
       }
 
       if (id === 'exit-door') {
-        if (!fireOut) {
-          setPanelText('status-text-plane', ['Нельзя уходить, пока не потушен огонь!'], '#FC8181', 32);
+        let canExit = true;
+        
+        // Проверка условий для выхода
+        if (currentLevel.requiresExtinguisher && !fireOut) {
+            canExit = false;
+            setPanelText('status-text-plane', ['Сначала потушите огонь!'], '#FC8181', 32);
+        } else if (currentLevel.requiresPowerOff && !powerOff) {
+            canExit = false;
+            setPanelText('status-text-plane', ['Дверь заперта! Обесточьте щиток.'], '#FC8181', 32);
+        }
+
+        if (!canExit) {
           playTone(150, 'sawtooth', 0.35);
           return;
         }
+        
+        // Победа на уровне!
         place('exit-door', -0.5, 1.1, 0.5, 0, 75, 0);
-        setPanelText('status-text-plane', ['ПОБЕДА! Сценарий пожарной безопасности пройден!'], '#68D391', 34);
-        playTone(980, 'sine', 0.6);
+        
+        if (currentLevel.id < LEVELS.length) {
+          setPanelText('status-text-plane', ['УРОВЕНЬ ПРОЙДЕН! Переход на следующий...'], '#68D391', 34);
+          playTone(980, 'sine', 0.6);
+          setTimeout(() => loadLevel(currentLevel.id), 2000); // currentLevel.id это индекс следующего
+        } else {
+          setPanelText('status-text-plane', ['ПОБЕДА! Все сценарии пройдены!'], '#68D391', 34);
+          playTone(980, 'sine', 0.6);
+        }
       }
     }
 
