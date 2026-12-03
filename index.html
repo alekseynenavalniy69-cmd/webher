@@ -11,11 +11,6 @@
       overflow: hidden; background: #1a202c;
       font-family: Arial, sans-serif; touch-action: none;
     }
-    #loader-msg {
-      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      color: #fff; background: rgba(0,0,0,0.85); padding: 18px 28px;
-      border-radius: 10px; z-index: 9999; text-align: center; font-size: 16px;
-    }
     #fps-counter {
       position: fixed; top: 10px; left: 10px; z-index: 999;
       background: rgba(26, 32, 44, 0.8); color: #68D391;
@@ -27,16 +22,15 @@
       transform: translate(-50%, -50%); border: 2px solid #00FF88;
       border-radius: 50%; pointer-events: none; z-index: 998;
     }
+    .a-enter-vr { display: none !important; }
   </style>
 </head>
 <body>
-  <div id="loader-msg">Загрузка 3D-сцены...</div>
   <div id="fps-counter">FPS: 60</div>
   <div id="crosshair"></div>
 
-  <a-scene background="color: #1a202c" vr-mode-ui="enabled: false">
+  <a-scene background="color: #1a202c" loading-screen="enabled: false">
     
-    <!-- Игрок и камера -->
     
       <a-camera id="camera" 
                 look-controls="magicWindowTrackingEnabled: false; touchEnabled: true; mouseEnabled: true" 
@@ -45,7 +39,6 @@
       </a-camera>
     
 
-    <!-- Свет -->
     <a-light type="ambient" color="#ffffff" intensity="0.85"></a-light>
     <a-light id="dir-light" type="directional" intensity="0.6"></a-light>
 
@@ -129,9 +122,9 @@
           THREE.MathUtils.degToRad(rz || 0)
         );
       }
+      el.object3D.updateMatrixWorld(true);
     }
 
-    // Счётчик FPS
     let frames = 0, lastTime = performance.now();
     const fpsDisplay = document.getElementById('fps-counter');
     function updateFPS() {
@@ -183,10 +176,9 @@
     let initialized = false;
     function initAll() {
       if (initialized) return;
+      const sceneEl = document.querySelector('a-scene');
+      if (!sceneEl || !sceneEl.object3D) return;
       initialized = true;
-
-      const loader = document.getElementById('loader-msg');
-      if (loader) loader.style.display = 'none';
 
       place('rig', 0, 0, 3.5, 0, 0, 0);
       place('hand-slot', 0.45, -0.35, -0.75, 0, 0, 0);
@@ -229,13 +221,16 @@
       place('table-leg1', -0.9, 0.37, 0, 0, 0, 0);
       place('table-leg2', 0.9, 0.37, 0, 0, 0, 0);
       place('fire-zone', 0, 1.05, 0, 0, 0, 0);
-place('exit-group', -2.2, 0, -4.9, 0, 0, 0);
-place('exit-door', 0, 1.1, 0, 0, 0, 0);
-place('exit-label', 0, 2.4, 0.03, 0, 0, 0);
-setPanelText('tutorial-text-plane', [
+
+      place('exit-group', -2.2, 0, -4.9, 0, 0, 0);
+      place('exit-door', 0, 1.1, 0, 0, 0, 0);
+      place('exit-label', 0, 2.4, 0.03, 0, 0, 0);
+
+      setPanelText('tutorial-text-plane', [
+Используйте код с осторожностью.
 'ОБУЧЕНИЕ: ПОЖАРНАЯ БЕЗОПАСНОСТЬ',
 '1. Крутите обзор мышью или пальцем',
-'2. Наведите зелёный кружок на объект и кликните',
+'2. Наведите курсор на объект и кликните',
 '3. Нажмите НАЧАТЬ для старта'
 ], '#FFFFFF', 30);
 setPanelText('btn-start-text', ['НАЧАТЬ'], '#FFFFFF', 64);
@@ -244,9 +239,8 @@ setPanelText('shield-label', ['ВЫБЕРИТЕ ОГНЕТУШИТЕЛЬ'], '#FF
 setPanelText('lbl-water', ['ВОДА'], '#FFFFFF', 64);
 setPanelText('lbl-co2', ['ОУ (CO2)'], '#FFFFFF', 56);
 setPanelText('exit-label', ['ВЫХОД'], '#68D391', 64);
-setPanelText('status-text-plane', ['Задача: Наведите прицел на НАЧАТЬ и кликните'], '#FBD38D', 38);
+setPanelText('status-text-plane', ['Задача: Нажмите НАЧАТЬ для старта'], '#FBD38D', 38);
 let powerOff = false, hasCO2 = false, fireOut = false;
-// Прямой Raycaster по клику/тапу (работает безотказно на ПК и телефоне!)
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 let downX = 0, downY = 0;
@@ -255,17 +249,15 @@ downX = e.clientX;
 downY = e.clientY;
 });
 window.addEventListener('pointerup', (e) => {
-// Игнорируем, если пользователь просто крутил камеру (сдвиг больше 8 пикселей)
-if (Math.hypot(e.clientX - downX, e.clientY - downY) > 8) return;
+if (Math.hypot(e.clientX - downX, e.clientY - downY) > 10) return;
 const camEl = document.getElementById('camera');
 const camera = camEl ? camEl.getObject3D('camera') : null;
 if (!camera) return;
-// На ПК клик работает и по курсору мыши, и по центру прицела
 if (e.pointerType === 'mouse') {
 pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
 pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
 } else {
-pointer.set(0, 0); // На телефоне стреляем строго из центрального прицела
+pointer.set(0, 0);
 }
 raycaster.setFromCamera(pointer, camera);
 const clickables = [];
@@ -356,17 +348,20 @@ playTone(980, 'sine', 0.6);
 }
 }
 }
-const sceneEl = document.querySelector('a-scene');
-if (sceneEl.hasLoaded) initAll();
-else sceneEl.addEventListener('loaded', initAll);
-setTimeout(initAll, 1200);
+// Немедленный запуск как только DOM и Three.js готовы
+const bootInterval = setInterval(() => {
+if (typeof THREE !== 'undefined' && document.querySelector('a-scene') && document.querySelector('a-scene').object3D) {
+initAll();
+clearInterval(bootInterval);
+}
+}, 100);
 
 
 
-### Что изменилось в этом коде:
-* **Прямой клик мышью на ПК:** Теперь на компьютере можно навести обычный курсор мыши прямо на кнопку «НАЧАТЬ», рубильник или огнетушитель и кликнуть, даже не вращая камеру.
-* **Тап по прицелу на телефоне:** На смартфоне достаточно навести зелёный кружок по центру экрана на предмет и коснуться экрана (при этом система отличает поворот камеры пальцем от нажатия).
+### Что убрано:
+* Убрал искусственную плашку `Загрузка 3D-сцены...` и отключил стандартный экран загрузки A-Frame (`loading-screen="enabled: false"`), чтобы сцена открывалась за доли секунды без зависаний.
+* Скрыл кнопку очков VR через CSS (`.a-enter-vr { display: none !important; }`), чтобы не было конфликтов с движком.
 
 <FollowUp>
-Обнови `index.html` этим кодом и протестируй прохождение всех 4 этапов (НАЧАТЬ -> Щиток -> Огнетушитель ОУ -> Огонь -> Выход). Напиши, как прошло!
+Обнови `index.html`, подожди 40–60 секунд и проверь в Инкогнито (`Ctrl + Shift + N`): теперь комната должна открываться мгновенно, а клики — работать с первого нажатия. Напиши, как прошло!
 </FollowUp>
