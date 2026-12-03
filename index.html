@@ -32,13 +32,16 @@
   <a-scene background="color: #1a202c" loading-screen="enabled: false"
            renderer="antialias: true; powerPreference: high-performance">
 
-    <!-- Предзагрузка 3D-модели -->
+    <!-- 1. ЗАГРУЗКА ВСЕХ 3D-МОДЕЛЕЙ -->
     <a-assets>
+      <a-asset-item id="roomModel" src="./models/room.glb"></a-asset-item>
+      <a-asset-item id="tableModel" src="./models/table.glb"></a-asset-item>
+      <a-asset-item id="breakerModel" src="./models/breaker.glb"></a-asset-item>
       <a-asset-item id="extinguisherModel" src="./models/extinguisher.glb"></a-asset-item>
     </a-assets>
 
-    <!-- Камера внутри rig, hand-slot — тоже внутри rig -->
-    <a-entity id="rig" position="0 0 3.5">
+    <!-- 2. КАМЕРА И РУКА -->
+    <a-entity id="rig" position="0 1.6 3.5"> <!-- Y=1.6 это рост игрока -->
       <a-camera id="camera"
                 look-controls="magicWindowTrackingEnabled: false; touchEnabled: true; mouseEnabled: true"
                 wasd-controls="acceleration: 20">
@@ -46,72 +49,71 @@
       <a-entity id="hand-slot" position="0.45 -0.35 -0.75"></a-entity>
     </a-entity>
 
-    <a-light type="ambient" color="#ffffff" intensity="0.85"></a-light>
-    <a-light id="dir-light" type="directional" intensity="0.6" position="-2 4 3"></a-light>
+    <!-- 3. ОСВЕЩЕНИЕ -->
+    <a-light type="ambient" color="#ffffff" intensity="0.7"></a-light>
+    <a-light id="dir-light" type="directional" intensity="0.5" position="-2 4 3"></a-light>
+    <!-- Точечный свет для комнаты (чтобы внутри не было темно) -->
+    <a-entity light="type: point; color: #ffffff; intensity: 1.2; distance: 15" position="0 2.8 0"></a-entity>
 
-    <!-- Комната -->
-    <a-plane id="floor" width="10" height="10" color="#4A5568" position="0 0 0" rotation="-90 0 0"></a-plane>
-    <a-plane id="ceiling" width="10" height="10" color="#EDF2F7" position="0 3.5 0" rotation="90 0 0"></a-plane>
-    <a-plane id="wall-front" width="10" height="3.5" color="#E2E8F0" position="0 1.75 -5"></a-plane>
-    <a-plane id="wall-back" width="10" height="3.5" color="#E2E8F0" position="0 1.75 5" rotation="0 180 0"></a-plane>
-    <a-plane id="wall-left" width="10" height="3.5" color="#CBD5E0" position="-5 1.75 0" rotation="0 90 0"></a-plane>
-    <a-plane id="wall-right" width="10" height="3.5" color="#CBD5E0" position="5 1.75 0" rotation="0 -90 0"></a-plane>
+    <!-- 4. КОМНАТА ИЗ BLENDER -->
+    <a-entity gltf-model="#roomModel" position="0 0 0" material="side: double"></a-entity>
 
-    <!-- Панель обучения -->
+    <!-- 5. ПАНЕЛЬ ОБУЧЕНИЯ -->
     <a-plane id="tutorial-panel" width="2.9" height="1.5" color="#1A202C" position="0 1.65 1.3"></a-plane>
-    <a-plane id="tutorial-text-plane" width="2.7" height="0.9" material="transparent: true" position="0 0.2 0.02"></a-plane>
-    <a-box id="btn-start" class="clickable" width="1.1" height="0.28" depth="0.05" color="#38A169" position="0 -0.45 0.03">
+    <a-plane id="tutorial-text-plane" width="2.7" height="0.9" material="transparent: true" position="0 1.85 1.32"></a-plane>
+    <a-box id="btn-start" class="clickable" width="1.1" height="0.28" depth="0.05" color="#38A169" position="0 1.2 1.33">
       <a-plane id="btn-start-text" width="1.0" height="0.22" material="transparent: true" position="0 0 0.03"></a-plane>
     </a-box>
 
-    <!-- Табло статуса -->
+    <!-- 6. ТАБЛО СТАТУСА -->
     <a-plane id="status-board" width="4.6" height="0.65" color="#2D3748" position="0 2.75 -4.92"></a-plane>
     <a-plane id="status-text-plane" width="4.4" height="0.55" material="transparent: true" position="0 2.75 -4.9"></a-plane>
 
-    <!-- Точки телепортации -->
+    <!-- 7. ТОЧКИ ТЕЛЕПОРТАЦИИ (на полу) -->
     <a-circle id="pad-1" class="clickable teleport-pad" radius="0.45" color="#48BB78" position="0 0.02 3.5" rotation="-90 0 0"></a-circle>
     <a-circle id="pad-2" class="clickable teleport-pad" radius="0.45" color="#48BB78" position="2.8 0.02 1.5" rotation="-90 0 0"></a-circle>
     <a-circle id="pad-3" class="clickable teleport-pad" radius="0.45" color="#48BB78" position="-2.8 0.02 0" rotation="-90 0 0"></a-circle>
     <a-circle id="pad-4" class="clickable teleport-pad" radius="0.45" color="#48BB78" position="1.8 0.02 -1.8" rotation="-90 0 0"></a-circle>
     <a-circle id="pad-5" class="clickable teleport-pad" radius="0.45" color="#48BB78" position="-2 0.02 -2.8" rotation="-90 0 0"></a-circle>
 
-    <!-- Электрощиток -->
+    <!-- 8. ЭЛЕКТРОЩИТОК -->
     <a-entity id="breaker-group" position="4.85 1.5 1.5" rotation="0 -90 0">
-      <a-box width="0.9" height="1.1" depth="0.12" color="#718096"></a-box>
-      <a-plane id="breaker-label" width="0.85" height="0.25" material="transparent: true" position="0 0.35 0.07"></a-plane>
-      <a-box id="breaker-switch" class="clickable" width="0.35" height="0.35" depth="0.1" color="#E53E3E" position="0 -0.15 0.1"></a-box>
+      <a-entity gltf-model="#breakerModel"></a-entity>
+      <!-- Невидимая зона клика поверх рубильника -->
+      <a-box id="breaker-switch" class="clickable" width="0.25" height="0.3" depth="0.2" 
+             position="0 -0.15 0.1" material="opacity: 0; transparent: true; visible: false"></a-box>
+      <a-plane id="breaker-label" width="0.85" height="0.25" material="transparent: true" position="0 0.35 0.08"></a-plane>
     </a-entity>
 
-    <!-- Пожарный щит -->
+    <!-- 9. ПОЖАРНЫЙ ЩИТ -->
     <a-entity id="shield-group" position="-4.85 1.4 0" rotation="0 90 0">
+      <!-- Задняя панель щита (можно оставить примитивом) -->
       <a-box width="1.6" height="1.5" depth="0.05" color="#C53030"></a-box>
       <a-plane id="shield-label" width="1.5" height="0.25" material="transparent: true" position="0 0.55 0.04"></a-plane>
       
-      <!-- Водяной (оставляем примитивом) -->
+      <!-- Водяной огнетушитель (просто цилиндр) -->
       <a-cylinder id="ext-water" class="clickable" radius="0.11" height="0.55" color="#3182CE" position="-0.38 -0.15 0.18">
         <a-plane id="lbl-water" width="0.22" height="0.22" material="transparent: true" position="0 0 0.12"></a-plane>
       </a-cylinder>
       
-      <!-- Углекислотный (ТЕПЕРЬ 3D-МОДЕЛЬ) -->
-      <a-entity id="ext-co2" class="clickable"
-                gltf-model="#extinguisherModel"
-                position="0.38 -0.15 0.18"
-                scale="0.3 0.3 0.3">
+      <!-- Углекислотный огнетушитель (ИЗ BLENDER) -->
+      <a-entity id="ext-co2" class="clickable" gltf-model="#extinguisherModel"
+                position="0.38 -0.15 0.18">
       </a-entity>
     </a-entity>
 
-    <!-- Стол с огнём -->
+    <!-- 10. СТОЛ ИЗ BLENDER С ОГНЕМ -->
     <a-entity id="table-group" position="2.3 0 -3.2">
-      <a-box id="table-top" width="2" height="0.08" depth="1" color="#8B5A2B" position="0 0.75 0"></a-box>
-      <a-box id="table-leg1" width="0.1" height="0.75" depth="0.9" color="#2D3748" position="-0.9 0.37 0"></a-box>
-      <a-box id="table-leg2" width="0.1" height="0.75" depth="0.9" color="#2D3748" position="0.9 0.37 0"></a-box>
+      <a-entity gltf-model="#tableModel" position="0 0 0"></a-entity>
+      
+      <!-- Огонь (оставляем примитивами, как в старом коде) -->
       <a-entity id="fire-zone" position="0 1.05 0">
         <a-cone id="fire-cone" class="clickable" radius-bottom="0.35" radius-top="0.02" height="0.7" color="#DD6B20"></a-cone>
         <a-sphere id="fire-core" class="clickable" radius="0.25" color="#ECC94B" opacity="0.85"></a-sphere>
       </a-entity>
     </a-entity>
 
-    <!-- Выход -->
+    <!-- 11. ВЫХОД -->
     <a-entity id="exit-group" position="-2.2 0 -4.9">
       <a-box id="exit-door" class="clickable" width="1.2" height="2.2" depth="0.08" color="#2F855A" position="0 1.1 0"></a-box>
       <a-plane id="exit-label" width="1.2" height="0.3" material="transparent: true" position="0 2.4 0.03"></a-plane>
@@ -209,7 +211,7 @@
     let hasCO2 = false;
     let fireOut = false;
 
-    // --- Инициализация сцены ---
+    // --- Инициализация ---
     function initAll() {
       if (initialized) return;
       initialized = true;
@@ -281,7 +283,7 @@
       if (obj && obj.el) handleInteract(obj.el.id, obj.el);
     }, { passive: true });
 
-    // --- Обработка взаимодействий ---
+    // --- Логика игры ---
     function handleInteract(id, el) {
       if (id === 'btn-start') {
         const panel = document.getElementById('tutorial-panel');
@@ -296,7 +298,7 @@
 
       if (el.classList.contains('teleport-pad')) {
         const p = el.object3D.position;
-        place('rig', p.x, 0, p.z);
+        place('rig', p.x, 1.6, p.z); // Y=1.6 чтобы камера не провалилась
         playTone(320, 'triangle', 0.15);
         return;
       }
@@ -304,7 +306,6 @@
       if (id === 'breaker-switch') {
         if (powerOff) return;
         powerOff = true;
-        el.setAttribute('color', '#48BB78');
         setPanelText('breaker-label', ['ЩИТОК: ОТКЛ'], '#68D391', 52);
         setPanelText('status-text-plane', ['ШАГ 2: Ток отключён! Возьмите огнетушитель слева.'], '#90CDF4', 34);
         playTone(600, 'sine', 0.25);
@@ -332,7 +333,7 @@
           handSlot.appendChild(el);
           el.setAttribute('position', { x: 0, y: 0, z: 0 });
           el.setAttribute('rotation', { x: 15, y: 0, z: 0 });
-          el.setAttribute('scale', { x: 0.15, y: 0.15, z: 0.15 }); // Уменьшаем масштаб для руки
+          el.setAttribute('scale', { x: 0.7, y: 0.7, z: 0.7 }); // Размер в руке
         }
         setPanelText('status-text-plane', ['ШАГ 3: Огнетушитель ОУ взят! Потушите огонь.'], '#90CDF4', 34);
         playTone(660, 'sine', 0.25);
@@ -380,7 +381,7 @@
 
     whenSceneReady(initAll);
 
-    // --- Обновление кликабельности после загрузки 3D-модели ---
+    // Обновление кликабельности после загрузки 3D-моделей
     document.querySelectorAll('[gltf-model]').forEach(el => {
       if (el.hasLoaded) {
         refreshClickables();
