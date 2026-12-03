@@ -22,15 +22,15 @@
       transform: translate(-50%, -50%); border: 2px solid #00FF88;
       border-radius: 50%; pointer-events: none; z-index: 998;
     }
-    .a-enter-vr { display: none !important; }
+    /* Убрали скрытие кнопки VR, теперь она снова видна */
   </style>
 </head>
 <body>
   <div id="fps-counter">FPS: 60</div>
   <div id="crosshair"></div>
 
+  <!-- Убрали vr-mode-ui="enabled: false", чтобы вернуть кнопку VR -->
   <a-scene background="color: #1a202c" loading-screen="enabled: false"
-           vr-mode-ui="enabled: false"
            renderer="antialias: true; powerPreference: high-performance">
 
     <!-- КАМЕРА -->
@@ -54,7 +54,7 @@
     <a-plane id="wall-left" width="10" height="4" color="#CBD5E0" position="-5 2 0" rotation="0 90 0"></a-plane>
     <a-plane id="wall-right" width="10" height="4" color="#CBD5E0" position="5 2 0" rotation="0 -90 0"></a-plane>
 
-    <!-- ПАНЕЛЬ ОБУЧЕНИЯ (Вся группа теперь скрывается) -->
+    <!-- ПАНЕЛЬ ОБУЧЕНИЯ -->
     <a-entity id="tutorial-group" position="0 1.65 1.3" scale="1.5 1.5 1.5">
       <a-plane id="tutorial-panel" width="2.9" height="1.5" color="#1A202C"></a-plane>
       <a-plane id="tutorial-text-plane" width="2.7" height="0.9" material="transparent: true" position="0 0.2 0.02"></a-plane>
@@ -67,12 +67,17 @@
     <a-plane id="status-board" width="4.6" height="0.65" color="#2D3748" position="0 3.2 -4.92" scale="1.5 1.5 1.5"></a-plane>
     <a-plane id="status-text-plane" width="4.4" height="0.55" material="transparent: true" position="0 3.2 -4.9" scale="1.5 1.5 1.5"></a-plane>
 
-    <!-- ТОЧКИ ТЕЛЕПОРТАЦИИ -->
+    <!-- ТОЧКИ ТЕЛЕПОРТАЦИИ (Аккуратно расставлены по комнате) -->
+    <!-- 1. Стартовая (где стоим) -->
     <a-circle id="pad-1" class="clickable teleport-pad" radius="0.45" color="#48BB78" position="0 0.02 3.5" rotation="-90 0 0"></a-circle>
-    <a-circle id="pad-2" class="clickable teleport-pad" radius="0.45" color="#48BB78" position="2.8 0.02 1.5" rotation="-90 0 0"></a-circle>
-    <a-circle id="pad-3" class="clickable teleport-pad" radius="0.45" color="#48BB78" position="-2.8 0.02 0" rotation="-90 0 0"></a-circle>
-    <a-circle id="pad-4" class="clickable teleport-pad" radius="0.45" color="#48BB78" position="1.8 0.02 -1.8" rotation="-90 0 0"></a-circle>
-    <a-circle id="pad-5" class="clickable teleport-pad" radius="0.45" color="#48BB78" position="-2 0.02 -2.8" rotation="-90 0 0"></a-circle>
+    <!-- 2. У стола с огнем -->
+    <a-circle id="pad-2" class="clickable teleport-pad" radius="0.45" color="#48BB78" position="2.3 0.02 -1.5" rotation="-90 0 0"></a-circle>
+    <!-- 3. У электрощитка (справа) -->
+    <a-circle id="pad-3" class="clickable teleport-pad" radius="0.45" color="#48BB78" position="3.5 0.02 1.5" rotation="-90 0 0"></a-circle>
+    <!-- 4. У пожарного щита (слева) -->
+    <a-circle id="pad-4" class="clickable teleport-pad" radius="0.45" color="#48BB78" position="-3.5 0.02 0" rotation="-90 0 0"></a-circle>
+    <!-- 5. У двери выхода -->
+    <a-circle id="pad-5" class="clickable teleport-pad" radius="0.45" color="#48BB78" position="-2.2 0.02 -3.5" rotation="-90 0 0"></a-circle>
 
     <!-- ЭЛЕКТРОЩИТОК -->
     <a-entity id="breaker-group" position="4.85 1.5 1.5" rotation="0 -90 0" scale="1.5 1.5 1.5">
@@ -81,66 +86,49 @@
       <a-box width="0.6" height="0.02" depth="0.01" color="#1A202C" position="0 0.35 0.11"></a-box>
       <a-box width="0.6" height="0.02" depth="0.01" color="#1A202C" position="0 0.25 0.11"></a-box>
       <a-sphere radius="0.03" color="#48BB78" position="0.3 0.45 0.12" material="emissive: #48BB78; emissiveIntensity: 2"></a-sphere>
-      
       <a-box id="breaker-switch" class="clickable" width="0.2" height="0.3" depth="0.08" color="#E53E3E" position="0 -0.1 0.12"></a-box>
-      
       <a-plane id="breaker-label" width="0.7" height="0.2" material="transparent: true" position="0 0.15 0.13"></a-plane>
     </a-entity>
 
-    <!-- ПОЖАРНЫЙ ЩИТ (Огнетушители стали детальнее) -->
+    <!-- ПОЖАРНЫЙ ЩИТ -->
     <a-entity id="shield-group" position="-4.85 1.5 0" rotation="0 90 0" scale="1.5 1.5 1.5">
       <a-box width="1.6" height="1.5" depth="0.05" color="#C53030"></a-box>
-      <!-- Полка -->
       <a-box width="1.4" height="0.05" depth="0.25" color="#9B2C2C" position="0 -0.7 0.12"></a-box>
       <a-plane id="shield-label" width="1.5" height="0.25" material="transparent: true" position="0 0.6 0.04"></a-plane>
       
-      <!-- ВОДЯНОЙ ОГНЕТУШИТЕЛЬ (Детальный) -->
+      <!-- ВОДЯНОЙ -->
       <a-entity id="ext-water" class="clickable" position="-0.4 -0.35 0.15">
-        <!-- Баллон -->
         <a-cylinder radius="0.11" height="0.55" color="#3182CE"></a-cylinder>
-        <a-cylinder radius="0.115" height="0.1" color="#2B6CB0" position="0 0.22 0"></a-cylinder> <!-- Ободок -->
-        <!-- Горловина -->
+        <a-cylinder radius="0.115" height="0.1" color="#2B6CB0" position="0 0.22 0"></a-cylinder>
         <a-cylinder radius="0.05" height="0.1" color="#2B6CB0" position="0 0.32 0"></a-cylinder>
-        <!-- Ручка -->
         <a-torus radius="0.06" radius-tubular="0.015" color="#2B6CB0" rotation="90 0 0" position="0 0.4 0"></a-torus>
-        <!-- Шланг (изогнутый) -->
         <a-torus radius="0.08" radius-tubular="0.01" color="#1A202C" rotation="0 90 0" position="0.1 0.2 0.05" arc="180"></a-torus>
-        <!-- Манометр -->
         <a-cylinder radius="0.03" height="0.04" color="#FFFFFF" rotation="0 0 90" position="0.08 0.35 0"></a-cylinder>
-        <a-circle radius="0.02" color="#E53E3E" rotation="0 90 0" position="0.11 0.35 0"></a-circle> <!-- Стрелка -->
-        
+        <a-circle radius="0.02" color="#E53E3E" rotation="0 90 0" position="0.11 0.35 0"></a-circle>
         <a-plane id="lbl-water" width="0.15" height="0.15" material="transparent: true" position="0 0 0.12"></a-plane>
       </a-entity>
       
-      <!-- УГЛЕКИСЛОТНЫЙ ОГНЕТУШИТЕЛЬ (Детальный) -->
+      <!-- УГЛЕКИСЛОТНЫЙ -->
       <a-entity id="ext-co2" class="clickable" position="0.4 -0.35 0.15">
-        <!-- Баллон -->
         <a-cylinder radius="0.11" height="0.55" color="#2D3748"></a-cylinder>
-        <a-cylinder radius="0.115" height="0.1" color="#1A202C" position="0 0.22 0"></a-cylinder> <!-- Ободок -->
-        <!-- Горловина -->
+        <a-cylinder radius="0.115" height="0.1" color="#1A202C" position="0 0.22 0"></a-cylinder>
         <a-cylinder radius="0.05" height="0.1" color="#1A202C" position="0 0.32 0"></a-cylinder>
-        <!-- Ручка -->
         <a-torus radius="0.06" radius-tubular="0.015" color="#1A202C" rotation="90 0 0" position="0 0.4 0"></a-torus>
-        <!-- Раструб (черный, массивный) -->
         <a-cone radius-bottom="0.08" radius-top="0.03" height="0.25" color="#000000" rotation="45 0 0" position="0 0.45 0.1"></a-cone>
-        <!-- Шланг к раструбу -->
         <a-cylinder radius="0.015" height="0.25" color="#1A202C" rotation="-45 0 0" position="0 0.3 0.08"></a-cylinder>
-        
         <a-plane id="lbl-co2" width="0.15" height="0.15" material="transparent: true" position="0 0 0.12"></a-plane>
       </a-entity>
     </a-entity>
 
-    <!-- СТОЛ (Уменьшен до 1.5) С АНИМИРОВАННЫМ ОГНЕМ -->
+    <!-- СТОЛ С ОГНЕМ -->
     <a-entity id="table-group" position="2.3 0 -3.5" scale="1.5 1.5 1.5">
       <a-cylinder radius="0.05" height="0.75" color="#4A5568" position="-0.8 0.37 -0.4"></a-cylinder>
       <a-cylinder radius="0.05" height="0.75" color="#4A5568" position="0.8 0.37 -0.4"></a-cylinder>
       <a-cylinder radius="0.05" height="0.75" color="#4A5568" position="-0.8 0.37 0.4"></a-cylinder>
       <a-cylinder radius="0.05" height="0.75" color="#4A5568" position="0.8 0.37 0.4"></a-cylinder>
-      
       <a-box width="2" height="0.08" depth="1" color="#8B5A2B" position="0 0.75 0"></a-box>
       <a-box width="2.02" height="0.02" depth="1.02" color="#C53030" position="0 0.79 0"></a-box>
 
-      <!-- ЗОНА ОГНЯ -->
       <a-entity id="fire-zone" position="0 1.2 0">
         <a-cylinder id="fire-hitbox" class="clickable" radius="0.35" height="0.85" position="0 0.25 0" material="opacity: 0; transparent: true; visible: false"></a-cylinder>
         <a-entity id="fire-particles"></a-entity>
@@ -148,7 +136,7 @@
       </a-entity>
     </a-entity>
 
-    <!-- ВЫХОД (Уменьшен до 1.2) -->
+    <!-- ВЫХОД -->
     <a-entity id="exit-group" position="-2.2 0 -4.9" scale="1.2 1.2 1.2">
       <a-box id="exit-door" class="clickable" width="1.2" height="2.2" depth="0.08" color="#2F855A" position="0 1.1 0"></a-box>
       <a-plane id="exit-label" width="1.2" height="0.3" material="transparent: true" position="0 2.4 0.03"></a-plane>
@@ -378,7 +366,6 @@
     // --- Логика игры ---
     function handleInteract(id, el) {
       if (id === 'btn-start') {
-        // Скрываем ВСЮ группу обучения (панель, текст и кнопку)
         document.getElementById('tutorial-group').setAttribute('visible', 'false');
         setPanelText('status-text-plane', ['ШАГ 1: Возгорание! Обесточьте щиток справа!'], '#FEB2B2', 34);
         playTone(520, 'sine', 0.2);
