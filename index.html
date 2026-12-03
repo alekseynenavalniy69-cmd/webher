@@ -29,7 +29,9 @@
   <div id="fps-counter">FPS: 60</div>
   <div id="crosshair"></div>
 
+  <!-- vr-mode-ui="enabled: false" убирает ошибку Permissions check failed -->
   <a-scene background="color: #1a202c" loading-screen="enabled: false"
+           vr-mode-ui="enabled: false"
            renderer="antialias: true; powerPreference: high-performance">
 
     <!-- 1. ЗАГРУЗКА ВСЕХ 3D-МОДЕЛЕЙ -->
@@ -41,7 +43,8 @@
     </a-assets>
 
     <!-- 2. КАМЕРА И РУКА -->
-    <a-entity id="rig" position="0 1.6 3.5"> <!-- Y=1.6 это рост игрока -->
+    <!-- Y=1.6 (рост игрока), Z=3.5 (отходим назад, чтобы видеть комнату) -->
+    <a-entity id="rig" position="0 1.6 3.5">
       <a-camera id="camera"
                 look-controls="magicWindowTrackingEnabled: false; touchEnabled: true; mouseEnabled: true"
                 wasd-controls="acceleration: 20">
@@ -69,63 +72,46 @@
     <a-plane id="status-board" width="4.6" height="0.65" color="#2D3748" position="0 2.75 -4.92"></a-plane>
     <a-plane id="status-text-plane" width="4.4" height="0.55" material="transparent: true" position="0 2.75 -4.9"></a-plane>
 
-    <!-- 7. ТОЧКИ ТЕЛЕПОРТАЦИИ (на полу) -->
+    <!-- 7. ТОЧКИ ТЕЛЕПОРТАЦИИ -->
     <a-circle id="pad-1" class="clickable teleport-pad" radius="0.45" color="#48BB78" position="0 0.02 3.5" rotation="-90 0 0"></a-circle>
     <a-circle id="pad-2" class="clickable teleport-pad" radius="0.45" color="#48BB78" position="2.8 0.02 1.5" rotation="-90 0 0"></a-circle>
     <a-circle id="pad-3" class="clickable teleport-pad" radius="0.45" color="#48BB78" position="-2.8 0.02 0" rotation="-90 0 0"></a-circle>
     <a-circle id="pad-4" class="clickable teleport-pad" radius="0.45" color="#48BB78" position="1.8 0.02 -1.8" rotation="-90 0 0"></a-circle>
     <a-circle id="pad-5" class="clickable teleport-pad" radius="0.45" color="#48BB78" position="-2 0.02 -2.8" rotation="-90 0 0"></a-circle>
 
-        <!-- 8. ЭЛЕКТРОЩИТОК -->
-    <!-- Сдвигаем по Y вниз (с 1.5 до 0.8), по Z прижимаем к правой стене (с 1.5 до 4.8) -->
-    <a-entity id="breaker-group" position="4.85 0.8 2.5" rotation="0 -90 0">
+    <!-- 8. ЭЛЕКТРОЩИТОК -->
+    <a-entity id="breaker-group" position="4.85 1.5 1.5" rotation="0 -90 0">
       <a-entity gltf-model="#breakerModel" position="0 0 0"></a-entity>
+      
       <!-- Невидимая зона клика поверх рубильника -->
       <a-box id="breaker-switch" class="clickable" width="0.25" height="0.3" depth="0.2" 
              position="0 -0.15 0.1" material="opacity: 0; transparent: true; visible: false"></a-box>
+      
       <a-plane id="breaker-label" width="0.85" height="0.25" material="transparent: true" position="0 0.35 0.08"></a-plane>
     </a-entity>
 
     <!-- 9. ПОЖАРНЫЙ ЩИТ -->
-    <!-- Прижимаем к левой стене (X=-4.8) и опускаем вниз (Y=0.8) -->
-    <a-entity id="shield-group" position="-4.85 0.8 -1" rotation="0 90 0">
-      <a-box width="1.6" height="1.5" depth="0.05" color="#C53030" position="0 0 0"></a-box>
+    <a-entity id="shield-group" position="-4.85 1.4 0" rotation="0 90 0">
+      <a-box width="1.6" height="1.5" depth="0.05" color="#C53030"></a-box>
       <a-plane id="shield-label" width="1.5" height="0.25" material="transparent: true" position="0 0.55 0.04"></a-plane>
       
-      <!-- Водяной огнетушитель -->
       <a-cylinder id="ext-water" class="clickable" radius="0.11" height="0.55" color="#3182CE" position="-0.38 -0.15 0.18">
         <a-plane id="lbl-water" width="0.22" height="0.22" material="transparent: true" position="0 0 0.12"></a-plane>
       </a-cylinder>
       
-      <!-- Углекислотный огнетушитель (ИЗ BLENDER) -->
-      <!-- Если он висит в воздухе относительно щита, добавь ему position="0 -0.2 0" -->
+      <!-- Углекислотный огнетушитель (ТВОЯ МОДЕЛЬ) -->
+      <!-- Если он маленький, поставь scale="1.5 1.5 1.5" -->
       <a-entity id="ext-co2" class="clickable" gltf-model="#extinguisherModel"
                 position="0.38 -0.15 0.18" scale="0.8 0.8 0.8">
       </a-entity>
     </a-entity>
 
-    <!-- 9. ПОЖАРНЫЙ ЩИТ -->
-    <a-entity id="shield-group" position="-4.85 1.4 0" rotation="0 90 0">
-      <!-- Задняя панель щита (можно оставить примитивом) -->
-      <a-box width="1.6" height="1.5" depth="0.05" color="#C53030"></a-box>
-      <a-plane id="shield-label" width="1.5" height="0.25" material="transparent: true" position="0 0.55 0.04"></a-plane>
-      
-      <!-- Водяной огнетушитель (просто цилиндр) -->
-      <a-cylinder id="ext-water" class="clickable" radius="0.11" height="0.55" color="#3182CE" position="-0.38 -0.15 0.18">
-        <a-plane id="lbl-water" width="0.22" height="0.22" material="transparent: true" position="0 0 0.12"></a-plane>
-      </a-cylinder>
-      
-      <!-- Углекислотный огнетушитель (ИЗ BLENDER) -->
-      <a-entity id="ext-co2" class="clickable" gltf-model="#extinguisherModel"
-                position="0.38 -0.15 0.18">
-      </a-entity>
-    </a-entity>
-
     <!-- 10. СТОЛ ИЗ BLENDER С ОГНЕМ -->
-    <a-entity id="table-group" position="2.3 0 -3.2">
-      <a-entity gltf-model="#tableModel" position="0 0 0"></a-entity>
+    <a-entity id="table-group" position="2.3 0 -3">
+      <!-- Если стол маленький, увеличь scale до 1.5 или 2 -->
+      <a-entity gltf-model="#tableModel" position="0 0 0" scale="1.5 1.5 1.5"></a-entity>
       
-      <!-- Огонь (оставляем примитивами, как в старом коде) -->
+      <!-- Огонь -->
       <a-entity id="fire-zone" position="0 1.05 0">
         <a-cone id="fire-cone" class="clickable" radius-bottom="0.35" radius-top="0.02" height="0.7" color="#DD6B20"></a-cone>
         <a-sphere id="fire-core" class="clickable" radius="0.25" color="#ECC94B" opacity="0.85"></a-sphere>
@@ -143,7 +129,6 @@
   <script>
     'use strict';
 
-    const DEG2RAD = Math.PI / 180;
     const sceneEl = document.querySelector('a-scene');
     const fpsDisplay = document.getElementById('fps-counter');
 
@@ -352,7 +337,7 @@
           handSlot.appendChild(el);
           el.setAttribute('position', { x: 0, y: 0, z: 0 });
           el.setAttribute('rotation', { x: 15, y: 0, z: 0 });
-          el.setAttribute('scale', { x: 0.7, y: 0.7, z: 0.7 }); // Размер в руке
+          el.setAttribute('scale', { x: 0.5, y: 0.5, z: 0.5 }); // Размер в руке
         }
         setPanelText('status-text-plane', ['ШАГ 3: Огнетушитель ОУ взят! Потушите огонь.'], '#90CDF4', 34);
         playTone(660, 'sine', 0.25);
