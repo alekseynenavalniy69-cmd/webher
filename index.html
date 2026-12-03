@@ -29,11 +29,17 @@
   <div id="fps-counter">FPS: 60</div>
   <div id="crosshair"></div>
 
-  <a-scene background="color: #1a202c" loading-screen="enabled: false" renderer="antialias: true; powerPreference: high-performance">
-    <a-camera id="camera"
-              look-controls="magicWindowTrackingEnabled: false; touchEnabled: true; mouseEnabled: true"
-              wasd-controls="acceleration: 20">
-    </a-camera>
+  <a-scene background="color: #1a202c" loading-screen="enabled: false"
+           renderer="antialias: true; powerPreference: high-performance">
+
+    <!-- Камера внутри rig, hand-slot — тоже внутри rig -->
+    <a-entity id="rig" position="0 0 3.5">
+      <a-camera id="camera"
+                look-controls="magicWindowTrackingEnabled: false; touchEnabled: true; mouseEnabled: true"
+                wasd-controls="acceleration: 20">
+      </a-camera>
+      <a-entity id="hand-slot" position="0.45 -0.35 -0.75"></a-entity>
+    </a-entity>
 
     <a-light type="ambient" color="#ffffff" intensity="0.85"></a-light>
     <a-light id="dir-light" type="directional" intensity="0.6"></a-light>
@@ -65,19 +71,23 @@
     <a-circle id="pad-5" class="clickable teleport-pad" radius="0.45" color="#48BB78"></a-circle>
 
     <!-- Электрощиток -->
-    <a-box id="breaker-group" width="0.9" height="1.1" depth="0.12" color="#718096"></a-box>
-    <a-plane id="breaker-label" width="0.85" height="0.25" material="transparent: true"></a-plane>
-    <a-box id="breaker-switch" class="clickable" width="0.35" height="0.35" depth="0.1" color="#E53E3E"></a-box>
+    <a-entity id="breaker-group">
+      <a-box width="0.9" height="1.1" depth="0.12" color="#718096"></a-box>
+      <a-plane id="breaker-label" width="0.85" height="0.25" material="transparent: true"></a-plane>
+      <a-box id="breaker-switch" class="clickable" width="0.35" height="0.35" depth="0.1" color="#E53E3E"></a-box>
+    </a-entity>
 
     <!-- Пожарный щит -->
-    <a-box id="shield-group" width="1.6" height="1.5" depth="0.05" color="#C53030"></a-box>
-    <a-plane id="shield-label" width="1.5" height="0.25" material="transparent: true"></a-plane>
-    <a-cylinder id="ext-water" class="clickable" radius="0.11" height="0.55" color="#3182CE">
-      <a-plane id="lbl-water" width="0.22" height="0.22" material="transparent: true"></a-plane>
-    </a-cylinder>
-    <a-cylinder id="ext-co2" class="clickable" radius="0.11" height="0.55" color="#2D3748">
-      <a-plane id="lbl-co2" width="0.22" height="0.22" material="transparent: true"></a-plane>
-    </a-cylinder>
+    <a-entity id="shield-group">
+      <a-box width="1.6" height="1.5" depth="0.05" color="#C53030"></a-box>
+      <a-plane id="shield-label" width="1.5" height="0.25" material="transparent: true"></a-plane>
+      <a-cylinder id="ext-water" class="clickable" radius="0.11" height="0.55" color="#3182CE">
+        <a-plane id="lbl-water" width="0.22" height="0.22" material="transparent: true"></a-plane>
+      </a-cylinder>
+      <a-cylinder id="ext-co2" class="clickable" radius="0.11" height="0.55" color="#2D3748">
+        <a-plane id="lbl-co2" width="0.22" height="0.22" material="transparent: true"></a-plane>
+      </a-cylinder>
+    </a-entity>
 
     <!-- Стол с огнём -->
     <a-entity id="table-group">
@@ -96,8 +106,6 @@
       <a-plane id="exit-label" width="1.2" height="0.3" material="transparent: true"></a-plane>
     </a-entity>
 
-    <!-- Слот для огнетушителя в руке -->
-    <a-entity id="hand-slot"></a-entity>
   </a-scene>
 
   <script>
@@ -121,17 +129,19 @@
     }
     requestAnimationFrame(updateFPS);
 
-    // --- Позиционирование ---
+    // --- Позиционирование через атрибуты A-Frame ---
     function place(id, x, y, z, rx, ry, rz) {
       const el = document.getElementById(id);
-      if (!el || !el.object3D) return;
-      el.object3D.position.set(x, y, z);
-      if (rx !== undefined) {
-        el.object3D.rotation.set(
-          (rx || 0) * DEG2RAD,
-          (ry || 0) * DEG2RAD,
-          (rz || 0) * DEG2RAD
-        );
+      if (!el) return;
+
+      el.setAttribute('position', { x, y, z });
+
+      if (rx !== undefined || ry !== undefined || rz !== undefined) {
+        el.setAttribute('rotation', {
+          x: rx || 0,
+          y: ry || 0,
+          z: rz || 0
+        });
       }
     }
 
@@ -267,7 +277,6 @@
     const pointer = new THREE.Vector2();
     let downX = 0, downY = 0, pointerDown = false;
 
-    // Кэш кликабельных object3D. Обновляется при изменении DOM.
     let clickableCache = [];
     function refreshClickables() {
       clickableCache = [];
@@ -300,7 +309,7 @@
         pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
         pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
       } else {
-        pointer.set(0, 0); // тап — по центру (кроссхэйр)
+        pointer.set(0, 0);
       }
 
       raycaster.setFromCamera(pointer, camera);
@@ -363,9 +372,9 @@
         if (handSlot && el.parentNode) {
           el.parentNode.removeChild(el);
           handSlot.appendChild(el);
-          el.object3D.position.set(0, 0, 0);
-          el.object3D.rotation.set(15 * DEG2RAD, 0, 0);
-          el.object3D.scale.set(0.7, 0.7, 0.7);
+          el.setAttribute('position', { x: 0, y: 0, z: 0 });
+          el.setAttribute('rotation', { x: 15, y: 0, z: 0 });
+          el.setAttribute('scale', { x: 0.7, y: 0.7, z: 0.7 });
         }
         setPanelText('status-text-plane', ['ШАГ 3: Огнетушитель ОУ взят! Потушите огонь.'], '#90CDF4', 34);
         playTone(660, 'sine', 0.25);
@@ -400,12 +409,18 @@
       }
     }
 
-    // --- Запуск: ждём загрузку сцены (а не опрашиваем THREE) ---
-    if (sceneEl.hasLoaded) {
-      initAll();
-    } else {
-      sceneEl.addEventListener('loaded', initAll, { once: true });
+    // --- Запуск ---
+    function whenSceneReady(cb) {
+      if (sceneEl.hasLoaded) {
+        requestAnimationFrame(() => requestAnimationFrame(cb));
+        return;
+      }
+      sceneEl.addEventListener('loaded', () => {
+        requestAnimationFrame(() => requestAnimationFrame(cb));
+      }, { once: true });
     }
+
+    whenSceneReady(initAll);
   </script>
 </body>
 </html>
