@@ -33,9 +33,9 @@
            vr-mode-ui="enabled: false"
            renderer="antialias: true; powerPreference: high-performance">
 
-    <!-- КАМЕРА (Рост 1.6, стоит в центре комнаты) -->
-    <a-entity id="rig" position="0 1.6 3.5">
-      <a-camera id="camera"
+    <!-- КАМЕРА (Теперь она жестко стоит на 1.5 метра от пола) -->
+    <a-entity id="rig" position="0 0 4.5">
+      <a-camera id="camera" position="0 1.5 0"
                 look-controls="magicWindowTrackingEnabled: false; touchEnabled: true; mouseEnabled: true"
                 wasd-controls="acceleration: 20">
       </a-camera>
@@ -46,24 +46,24 @@
     <a-light type="ambient" color="#ffffff" intensity="0.85"></a-light>
     <a-light id="dir-light" type="directional" intensity="0.6" position="-2 4 3"></a-light>
 
-    <!-- КОМНАТА (Стены 10х10, высота 3.5) -->
+    <!-- КОМНАТА (Стены 10х10, высота 4) -->
     <a-plane id="floor" width="10" height="10" color="#4A5568" position="0 0 0" rotation="-90 0 0"></a-plane>
-    <a-plane id="ceiling" width="10" height="10" color="#EDF2F7" position="0 3.5 0" rotation="90 0 0"></a-plane>
-    <a-plane id="wall-front" width="10" height="3.5" color="#E2E8F0" position="0 1.75 -5"></a-plane>
-    <a-plane id="wall-back" width="10" height="3.5" color="#E2E8F0" position="0 1.75 5" rotation="0 180 0"></a-plane>
-    <a-plane id="wall-left" width="10" height="3.5" color="#CBD5E0" position="-5 1.75 0" rotation="0 90 0"></a-plane>
-    <a-plane id="wall-right" width="10" height="3.5" color="#CBD5E0" position="5 1.75 0" rotation="0 -90 0"></a-plane>
+    <a-plane id="ceiling" width="10" height="10" color="#EDF2F7" position="0 4 0" rotation="90 0 0"></a-plane>
+    <a-plane id="wall-front" width="10" height="4" color="#E2E8F0" position="0 2 -5"></a-plane>
+    <a-plane id="wall-back" width="10" height="4" color="#E2E8F0" position="0 2 5" rotation="0 180 0"></a-plane>
+    <a-plane id="wall-left" width="10" height="4" color="#CBD5E0" position="-5 2 0" rotation="0 90 0"></a-plane>
+    <a-plane id="wall-right" width="10" height="4" color="#CBD5E0" position="5 2 0" rotation="0 -90 0"></a-plane>
 
-    <!-- ПАНЕЛЬ ОБУЧЕНИЯ (Увеличена) -->
+    <!-- ПАНЕЛЬ ОБУЧЕНИЯ -->
     <a-plane id="tutorial-panel" width="2.9" height="1.5" color="#1A202C" position="0 1.65 1.3" scale="1.5 1.5 1.5"></a-plane>
     <a-plane id="tutorial-text-plane" width="2.7" height="0.9" material="transparent: true" position="0 1.85 1.32" scale="1.5 1.5 1.5"></a-plane>
     <a-box id="btn-start" class="clickable" width="1.1" height="0.28" depth="0.05" color="#38A169" position="0 1.2 1.33" scale="1.5 1.5 1.5">
       <a-plane id="btn-start-text" width="1.0" height="0.22" material="transparent: true" position="0 0 0.03"></a-plane>
     </a-box>
 
-    <!-- ТАБЛО СТАТУСА (Увеличено) -->
-    <a-plane id="status-board" width="4.6" height="0.65" color="#2D3748" position="0 2.75 -4.92" scale="1.5 1.5 1.5"></a-plane>
-    <a-plane id="status-text-plane" width="4.4" height="0.55" material="transparent: true" position="0 2.75 -4.9" scale="1.5 1.5 1.5"></a-plane>
+    <!-- ТАБЛО СТАТУСА -->
+    <a-plane id="status-board" width="4.6" height="0.65" color="#2D3748" position="0 3.2 -4.92" scale="1.5 1.5 1.5"></a-plane>
+    <a-plane id="status-text-plane" width="4.4" height="0.55" material="transparent: true" position="0 3.2 -4.9" scale="1.5 1.5 1.5"></a-plane>
 
     <!-- ТОЧКИ ТЕЛЕПОРТАЦИИ -->
     <a-circle id="pad-1" class="clickable teleport-pad" radius="0.45" color="#48BB78" position="0 0.02 3.5" rotation="-90 0 0"></a-circle>
@@ -72,8 +72,8 @@
     <a-circle id="pad-4" class="clickable teleport-pad" radius="0.45" color="#48BB78" position="1.8 0.02 -1.8" rotation="-90 0 0"></a-circle>
     <a-circle id="pad-5" class="clickable teleport-pad" radius="0.45" color="#48BB78" position="-2 0.02 -2.8" rotation="-90 0 0"></a-circle>
 
-    <!-- ЭЛЕКТРОЩИТОК (Увеличен в 1.5 раза) -->
-    <a-entity id="breaker-group" position="4.85 1.3 1.5" rotation="0 -90 0" scale="1.5 1.5 1.5">
+    <!-- ЭЛЕКТРОЩИТОК (Увеличен) -->
+    <a-entity id="breaker-group" position="4.85 1.5 1.5" rotation="0 -90 0" scale="1.5 1.5 1.5">
       <a-box width="0.9" height="1.1" depth="0.15" color="#4A5568" material="roughness: 0.8"></a-box>
       <a-box width="0.85" height="1.05" depth="0.03" color="#718096" position="0 0 0.09"></a-box>
       <a-box width="0.6" height="0.02" depth="0.01" color="#1A202C" position="0 0.35 0.11"></a-box>
@@ -85,7 +85,7 @@
       <a-plane id="breaker-label" width="0.7" height="0.2" material="transparent: true" position="0 0.15 0.13"></a-plane>
     </a-entity>
 
-    <!-- ПОЖАРНЫЙ ЩИТ (Увеличен в 1.5 раза) -->
+    <!-- ПОЖАРНЫЙ ЩИТ (Увеличен) -->
     <a-entity id="shield-group" position="-4.85 1.5 0" rotation="0 90 0" scale="1.5 1.5 1.5">
       <a-box width="1.6" height="1.5" depth="0.05" color="#C53030"></a-box>
       <a-box width="1.4" height="0.05" depth="0.25" color="#9B2C2C" position="0 -0.7 0.12"></a-box>
@@ -108,7 +108,7 @@
       </a-entity>
     </a-entity>
 
-    <!-- СТОЛ (Увеличен в 2 раза) -->
+    <!-- СТОЛ (Здесь точно всё ровно, без переворотов) -->
     <a-entity id="table-group" position="2.3 0 -3.5" scale="2 2 2">
       <a-cylinder radius="0.05" height="0.75" color="#4A5568" position="-0.8 0.37 -0.4"></a-cylinder>
       <a-cylinder radius="0.05" height="0.75" color="#4A5568" position="0.8 0.37 -0.4"></a-cylinder>
@@ -126,7 +126,7 @@
       </a-entity>
     </a-entity>
 
-    <!-- ВЫХОД (Дверь увеличена в 1.5 раза) -->
+    <!-- ВЫХОД -->
     <a-entity id="exit-group" position="-2.2 0 -4.9" scale="1.5 1.5 1.5">
       <a-box id="exit-door" class="clickable" width="1.2" height="2.2" depth="0.08" color="#2F855A" position="0 1.1 0"></a-box>
       <a-plane id="exit-label" width="1.2" height="0.3" material="transparent: true" position="0 2.4 0.03"></a-plane>
@@ -311,7 +311,7 @@
 
       if (el.classList.contains('teleport-pad')) {
         const p = el.object3D.position;
-        place('rig', p.x, 1.6, p.z);
+        place('rig', p.x, 0, p.z); // Y=0, так как камера внутри уже поднята на 1.5
         playTone(320, 'triangle', 0.15);
         return;
       }
@@ -347,7 +347,7 @@
           handSlot.appendChild(el);
           el.setAttribute('position', { x: 0, y: 0, z: 0 });
           el.setAttribute('rotation', { x: 15, y: 0, z: 0 });
-          // Уменьшаем масштаб в руке, так как щит был увеличен в 1.5 раза
+          // Огнетушитель в руке (учитываем масштаб 1.5)
           el.setAttribute('scale', { x: 0.4, y: 0.4, z: 0.4 });
         }
         setPanelText('status-text-plane', ['ШАГ 3: Огнетушитель ОУ взят! Потушите огонь.'], '#90CDF4', 34);
