@@ -74,7 +74,6 @@ const LEVELS = [
   { id: 5, title: 'УРОВЕНЬ 5: Финал', description: 'Огонь на полу и на столе. Сначала ОУ, потом ток.', requiresPowerOff: true, requiresExtinguisher: 'co2', fireLocation: 'both' }
 ];
 
-// --- Определение уровня из URL ---
 const urlParams = new URLSearchParams(window.location.search);
 let currentLevelIndex = parseInt(urlParams.get('level')) || 1;
 if (currentLevelIndex < 1 || currentLevelIndex > LEVELS.length) currentLevelIndex = 1;
@@ -147,12 +146,10 @@ function setupLevel() {
   setPanelText('lbl-co2', ['ОУ (CO2)'], '#FFFFFF', 56);
   setPanelText('exit-label', ['ВЫХОД'], '#68D391', 64);
 
-  // Обнуляем состояния
   powerOff = false; hasCO2 = false; hasWater = false; fireOut = false;
   document.getElementById('breaker-switch').setAttribute('color', '#E53E3E');
   setPanelText('breaker-label', ['ЩИТОК: ВКЛ'], '#FEB2B2', 52);
   
-  // Включаем нужный огонь
   if (currentLevel.fireLocation === 'table' || currentLevel.fireLocation === 'both') {
     document.getElementById('table-group').setAttribute('visible', 'true');
     startFireEffect('1', 'fire-particles-1', 'fire-light-1');
@@ -162,18 +159,37 @@ function setupLevel() {
     startFireEffect('2', 'fire-particles-2', 'fire-light-2');
   }
 
-  // Тексты для текущего уровня
   setPanelText('tutorial-text-plane', [
-    currentLevel.title, 
-    currentLevel.description, 
-    '1. Изучите обстановку.', 
-    '2. Возьмите правильный инвентарь.', 
-    '3. Выполните действия и уходите.'
+    currentLevel.title, currentLevel.description, '1. Изучите обстановку.', '2. Возьмите правильный инвентарь.', '3. Выполните действия и уходите.'
   ], '#FFFFFF', 30);
   setPanelText('status-text-plane', [currentLevel.title], '#FBD38D', 34);
   
   document.getElementById('tutorial-group').setAttribute('visible', 'true');
   refreshClickables();
+}
+
+// --- ИСПРАВЛЕНИЕ: Появление огнетушителя в руке ---
+function takeExtinguisher(type) {
+  const handSlot = document.getElementById('hand-slot');
+  const extElement = document.getElementById(type === 'co2' ? 'ext-co2' : 'ext-water');
+  
+  if (!handSlot || !extElement) return;
+
+  // 1. Скрываем его на щите
+  extElement.setAttribute('visible', 'false');
+  
+  // 2. Создаем клон и прикрепляем к руке (камере)
+  const clone = extElement.cloneNode(true);
+  clone.setAttribute('visible', 'true');
+  clone.setAttribute('id', 'held-extinguisher');
+  clone.classList.remove('clickable'); // Чтобы по нему нельзя было кликнуть в руке
+  
+  // Задаем позицию прямо перед камерой
+  clone.setAttribute('position', '0.5 -0.5 -1.2'); 
+  clone.setAttribute('rotation', '0 0 0');
+  clone.setAttribute('scale', '0.6 0.6 0.6'); 
+  
+  handSlot.appendChild(clone);
 }
 
 // --- Raycast ---
@@ -233,6 +249,8 @@ function handleInteract(id, el) {
     playTone(600, 'sine', 0.25);
     setPanelText('status-text-plane', ['Ток отключен.'], '#90CDF4', 34); return;
   }
+  
+  // --- Взятие огнетушителя ---
   if (id === 'ext-water' || id === 'ext-co2') {
     const isWater = id === 'ext-water';
     const correctExt = currentLevel.requiresExtinguisher;
@@ -240,16 +258,8 @@ function handleInteract(id, el) {
       if (isWater ? hasWater : hasCO2) return;
       if (isWater) hasWater = true; else hasCO2 = true;
       
-      const handSlot = document.getElementById('hand-slot');
-      // --- ИСПРАВЛЕНИЕ ОТОБРАЖЕНИЯ В РУКЕ ---
-      if (handSlot && el.parentNode) {
-        el.parentNode.removeChild(el); 
-        handSlot.appendChild(el);
-        // Жестко задаем координаты и масштаб
-        el.setAttribute('position', { x: 0, y: 0, z: 0 });
-        el.setAttribute('rotation', { x: 15, y: 0, z: 0 });
-        el.setAttribute('scale', { x: 0.4, y: 0.4, z: 0.4 });
-      }
+      takeExtinguisher(isWater ? 'water' : 'co2'); // Вызываем функцию появления в руке
+      
       setPanelText('status-text-plane', [(isWater ? 'Водяной взят!' : 'ОУ взят!') + ' Тушите огонь.'], '#90CDF4', 34);
       playTone(660, 'sine', 0.25); refreshClickables();
     } else {
@@ -257,6 +267,7 @@ function handleInteract(id, el) {
       playTone(150, 'sawtooth', 0.4);
     } return;
   }
+  
   if (el.classList.contains('fire-hitbox')) {
     if (fireOut) return;
     const correctExt = currentLevel.requiresExtinguisher;
@@ -271,6 +282,7 @@ function handleInteract(id, el) {
     setPanelText('status-text-plane', ['Огонь потушен!'], '#68D391', 32);
     playTone(780, 'sine', 0.35); refreshClickables(); return;
   }
+  
   if (id === 'exit-door') {
     let canExit = true;
     if (currentLevel.requiresExtinguisher && !fireOut) { canExit = false; setPanelText('status-text-plane', ['Сначала потушите огонь!'], '#FC8181', 32); }
@@ -281,7 +293,6 @@ function handleInteract(id, el) {
     if (currentLevel.id < LEVELS.length) {
       setPanelText('status-text-plane', ['УРОВЕНЬ ПРОЙДЕН! Переход...'], '#68D391', 34);
       playTone(980, 'sine', 0.6);
-      // ПЕРЕЗАГРУЗКА СТРАНИЦЫ С НОВЫМ URL ДЛЯ НОВОГО УРОВНЯ
       setTimeout(() => {
         window.location.href = `?level=${currentLevel.id + 1}`;
       }, 2000);
